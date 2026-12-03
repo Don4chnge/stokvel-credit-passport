@@ -65,7 +65,7 @@ export function Empty({ title, children, action }: { title: string; children?: R
       <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden>
         {Array.from({ length: 12 }).map((_, i) => {
           const a = (i / 12) * Math.PI * 2;
-          return <circle key={i} cx={22 + Math.cos(a) * 17} cy={22 + Math.sin(a) * 17} r="2" fill="none" stroke="#A8B8AE" strokeOpacity=".6" />;
+          return <circle key={i} cx={(22 + Math.cos(a) * 17).toFixed(3)} cy={(22 + Math.sin(a) * 17).toFixed(3)} r="2" fill="none" stroke="#A8B8AE" strokeOpacity=".6" />;
         })}
       </svg>
       <h3 className="text-xl">{title}</h3>
@@ -130,7 +130,7 @@ export function Logo({ size = 26 }: { size?: number }) {
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
       {Array.from({ length: 12 }).map((_, i) => {
         const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
-        return <circle key={i} cx={16 + Math.cos(a) * 12} cy={16 + Math.sin(a) * 12} r={i < 9 ? 2.1 : 1.6}
+        return <circle key={i} cx={(16 + Math.cos(a) * 12).toFixed(3)} cy={(16 + Math.sin(a) * 12).toFixed(3)} r={i < 9 ? 2.1 : 1.6}
           fill={i < 9 ? "#C6E66B" : "none"} stroke={i < 9 ? "none" : "#A8B8AE"} />;
       })}
       <circle cx="16" cy="16" r="3.2" fill="#F4F1E8" />

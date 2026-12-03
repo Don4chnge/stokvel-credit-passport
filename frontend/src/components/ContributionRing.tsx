@@ -28,7 +28,8 @@ export function ContributionRing({ ticks, score, size = 220, provisional = false
       {Array.from({ length: n }).map((_, i) => {
         const t = shown[i];
         const a = (i / n) * Math.PI * 2 - Math.PI / 2;
-        const x = c + Math.cos(a) * r, y = c + Math.sin(a) * r;
+        // Rounded so server and browser trig results render identical markup
+        const x = Math.round((c + Math.cos(a) * r) * 1000) / 1000, y = Math.round((c + Math.sin(a) * r) * 1000) / 1000;
         const fill = t ? COLOR[t.state] ?? "none" : "none";
         const stroke = !t ? "#2B3D36" : t.state === "missed" ? "#e6a493" : fill === "none" ? "#A8B8AE" : "none";
         return (
