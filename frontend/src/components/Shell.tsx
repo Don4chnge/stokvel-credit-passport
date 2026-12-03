@@ -12,26 +12,34 @@ export type NavItem = { href: string; label: string };
 export function SiteNav() {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 12);
+    on(); window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
   const links: NavItem[] = [
     { href: "/", label: "Home" }, { href: "/#how-it-works", label: "How It Works" }, { href: "/#for-members", label: "For Members" },
     { href: "/#for-stokvels", label: "For Stokvels" }, { href: "/#for-lenders", label: "For Lenders" }, { href: "/#security", label: "Security" },
   ];
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-forest/90 backdrop-blur">
-      <nav className="mx-auto flex max-w-page items-center justify-between gap-6 px-5 py-3.5" aria-label="Main">
-        <Link href="/" className="flex items-center gap-2.5 font-serif text-lg"><Logo /> Stokvel Credit Passport</Link>
-        <div className="hidden items-center gap-6 text-sm text-sage lg:flex">
-          {links.slice(1).map((l) => <Link key={l.href} href={l.href} className="hover:text-ivory">{l.label}</Link>)}
+    <header className={`sticky top-0 z-40 transition-all duration-300 ${scrolled ? "px-3 pt-2" : "px-0 pt-0"}`}>
+      <nav className={`mx-auto flex max-w-page items-center justify-between gap-6 px-5 transition-all duration-300 ${scrolled
+          ? "rounded-2xl border border-line/80 bg-forest/75 py-2.5 shadow-[0_20px_50px_-25px_rgba(0,0,0,0.9)] backdrop-blur-xl"
+          : "border-b border-transparent bg-transparent py-3.5"}`} aria-label="Main">
+        <Link href="/" className="flex items-center gap-2.5 whitespace-nowrap font-serif text-lg"><Logo /> Stokvel Credit Passport</Link>
+        <div className="hidden items-center gap-0.5 whitespace-nowrap text-sm text-sage xl:flex">
+          {links.slice(1).map((l) => <Link key={l.href} href={l.href} className="rounded-full px-3 py-1.5 transition-colors hover:bg-pine hover:text-ivory">{l.label}</Link>)}
         </div>
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden items-center gap-3 whitespace-nowrap xl:flex">
           {user
             ? <Link href={homeFor(user)} className="btn-primary">Open dashboard</Link>
             : <><Link href="/signin" className="btn-quiet">Sign In</Link><Link href="/register" className="btn-primary">Get Started</Link></>}
         </div>
-        <button type="button" className="btn-quiet lg:hidden" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(!open)}>Menu</button>
+        <button type="button" className="btn-quiet xl:hidden" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(!open)}>Menu</button>
       </nav>
       {open && (
-        <div id="mobile-menu" className="border-t border-line px-5 py-4 lg:hidden">
+        <div id="mobile-menu" className="mx-3 mt-2 rounded-2xl border border-line bg-forest/95 px-5 py-4 backdrop-blur-xl xl:hidden">
           <div className="flex flex-col gap-3 text-sage">
             {links.map((l) => <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="hover:text-ivory">{l.label}</Link>)}
             <div className="mt-2 flex gap-3">

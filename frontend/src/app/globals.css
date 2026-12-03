@@ -26,10 +26,50 @@ h1, h2, h3 { font-family: "Fraunces Variable", Georgia, serif; font-weight: 400;
   mask-image: radial-gradient(ellipse at 70% 30%, #000 0%, transparent 68%);
 }
 
+/* ---------- premium surfaces ---------- */
+/* Cursor-tracked glow border, after "Cybernetic Bento Grid" on 21st.dev */
+.spotlight {
+  position: relative; isolation: isolate; overflow: hidden;
+  border-radius: 18px; border: 1px solid rgba(43,61,54,0.9);
+  background: linear-gradient(180deg, rgba(28,43,38,0.72), rgba(11,20,18,0.72));
+  transition: border-color .25s ease, transform .25s ease, box-shadow .25s ease;
+}
+.spotlight::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .3s ease;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(198,230,107,0.10), transparent 45%);
+}
+.spotlight::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; opacity: 0; transition: opacity .3s ease;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(198,230,107,0.65), transparent 60%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.spotlight:hover { transform: translateY(-2px); box-shadow: 0 24px 60px -30px rgba(198,230,107,0.25); }
+.spotlight:hover::before, .spotlight:hover::after { opacity: 1; }
+
+.grid-bg {
+  background-image: linear-gradient(rgba(168,184,174,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(168,184,174,0.06) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 75%);
+}
+.aurora { position: absolute; border-radius: 9999px; filter: blur(90px); pointer-events: none; opacity: .5; }
+.text-shine {
+  background: linear-gradient(100deg, #F4F1E8 10%, #C6E66B 45%, #e3f3b0 55%, #B78A62 90%);
+  background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: shine 9s ease-in-out infinite alternate;
+}
+@keyframes shine { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+.float-a { animation: float 7s ease-in-out infinite; }
+.float-b { animation: float 8.5s ease-in-out -3s infinite; }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.marquee { animation: marquee 38s linear infinite; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marquee-wrap:hover .marquee { animation-play-state: paused; }
+
 @layer components {
   .btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-semibold transition-colors
          disabled:cursor-not-allowed disabled:opacity-50; }
-  .btn-primary { @apply btn bg-lime text-forest hover:bg-[#d4ee8a]; }
+  .btn-primary { @apply btn bg-lime text-forest shadow-[0_0_0_1px_rgba(198,230,107,0.4),0_10px_30px_-10px_rgba(198,230,107,0.55)] hover:bg-[#d4ee8a] hover:shadow-[0_0_0_1px_rgba(198,230,107,0.6),0_14px_40px_-10px_rgba(198,230,107,0.75)]; }
   .btn-quiet { @apply btn border border-line text-ivory hover:border-sage hover:bg-pine; }
   .btn-danger { @apply btn border border-copper/60 text-copper hover:bg-copper/10; }
   .panel { @apply relative min-w-0 rounded-lg border border-line bg-pine/60; }
@@ -71,7 +111,7 @@ h1, h2, h3 { font-family: "Fraunces Variable", Georgia, serif; font-weight: 400;
 @keyframes petal { 0% { transform: translate(0, 0); opacity: 0; } 12% { opacity: 0.8; } 100% { transform: translate(-70px, 690px); opacity: 0.5; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .city-scenes * { animation: none !important; }
+  .city-scenes *, .text-shine, .float-a, .float-b, .marquee { animation: none !important; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
