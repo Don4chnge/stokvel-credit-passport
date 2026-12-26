@@ -8,7 +8,7 @@ test.describe("member and lender journey", () => {
 
   test("member dashboard shows the index, its reasons and history", async ({ page }) => {
     await signIn(page, DEMO.member, /\/member$/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Good day, Nomvula");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sawubona, Nomvula");
     const score = Number(await page.getByTestId("ring-score").first().textContent());
     expect(score).toBeGreaterThanOrEqual(70);
     expect(score).toBeLessThanOrEqual(90);

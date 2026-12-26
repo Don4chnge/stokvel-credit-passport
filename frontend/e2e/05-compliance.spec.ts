@@ -171,15 +171,34 @@ test.describe("accessibility", () => {
     }
   });
 
-  test("13 and 14. member, stokvel, lender and admin screens pass automated WCAG 2.1 AA checks", async ({ page }) => {
-    await signIn(page, DEMO.treasurer, /\/member$/);
-    for (const path of ["/member", "/member/contributions", "/member/sharing", "/member/account", "/stokvel", "/stokvel/contributions", "/stokvel/members", "/stokvel/ledger"]) {
+  // One test per portal. Notes stay still here so a scan never lands halfway through a colour change;
+  // every note and coin colour has its own contrast test in src/__tests__/money.test.tsx.
+  const scan = async (page: Page, paths: string[]) => {
+    for (const path of paths) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await page.waitForLoadState("networkidle");
       expect(await axe(page), path).toEqual([]);
     }
-    await page.context().clearCookies();
+  };
+
+  test("13 and 14. member screens pass automated WCAG 2.1 AA checks", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await signIn(page, DEMO.treasurer, /\/member$/);
+    await scan(page, ["/member", "/member/start", "/member/contributions", "/member/sharing", "/member/account", "/member/passport"]);
+    const generate = page.getByRole("button", { name: "Generate my Passport" });
+    if (await generate.isVisible()) await generate.click();
+    await expect(page.getByTestId("stamps")).toBeVisible();
+    expect(await axe(page), "/member/passport, generated").toEqual([]);
+  });
+
+  test("13 and 14. stokvel screens pass automated WCAG 2.1 AA checks", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await signIn(page, DEMO.treasurer, /\/member$/);
+    await scan(page, ["/stokvel", "/stokvel/contributions", "/stokvel/members", "/stokvel/ledger"]);
+  });
+
+  test("13 and 14. lender and admin screens pass automated WCAG 2.1 AA checks", async ({ page }) => {
     await signIn(page, DEMO.lender, /\/lender$/);
     expect(await axe(page), "/lender").toEqual([]);
     await page.context().clearCookies();

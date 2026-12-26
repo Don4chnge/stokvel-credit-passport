@@ -2,7 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: dark; }
+:root {
+  color-scheme: dark;
+  --forest: 16 27 25; --pine: 28 43 38; --ivory: 244 241 232; --lime: 198 230 107; --copper: 183 138 98; --sage: 168 184 174; --line: 43 61 54; --deep: 11 20 18; --rose: 230 164 147;
+}
+/* Portals: light paper, dark ink. --forest (page tint) and --lime (main colour) are set by the note on show. */
+.money {
+  color-scheme: light;
+  --pine: 255 255 255; --deep: 255 255 255; --ivory: 28 23 19; --sage: 84 76 69; --line: 224 214 205; --copper: 135 80 10; --rose: 168 50 31;
+}
+.money, .money .btn, .money .tint { transition: background-color 1.2s ease, color 1.2s ease, border-color 1.2s ease; }
 
 html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
 body {
@@ -12,12 +21,12 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
-::selection { background: #C6E66B; color: #101B19; }
+::selection { background: rgb(var(--lime)); color: rgb(var(--forest)); }
 
 h1, h2, h3 { font-family: "Fraunces Variable", Georgia, serif; font-weight: 400; letter-spacing: -0.015em;
   font-variation-settings: "SOFT" 50, "WONK" 0; }
 
-:focus-visible { outline: 2px solid #C6E66B; outline-offset: 3px; border-radius: 3px; }
+:focus-visible { outline: 2px solid rgb(var(--lime)); outline-offset: 3px; border-radius: 3px; }
 
 /* Seat ring: the stokvel circle, used as a quiet background detail */
 .seat-field {
@@ -69,10 +78,12 @@ h1, h2, h3 { font-family: "Fraunces Variable", Georgia, serif; font-weight: 400;
 @layer components {
   .btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-semibold transition-colors
          disabled:cursor-not-allowed disabled:opacity-50; }
-  .btn-primary { @apply btn bg-lime text-forest shadow-[0_0_0_1px_rgba(198,230,107,0.4),0_10px_30px_-10px_rgba(198,230,107,0.55)] hover:bg-[#d4ee8a] hover:shadow-[0_0_0_1px_rgba(198,230,107,0.6),0_14px_40px_-10px_rgba(198,230,107,0.75)]; }
+  .btn-primary { @apply btn bg-lime text-forest shadow-[0_10px_26px_-12px_rgb(var(--lime)/0.7)] hover:brightness-110; }
   .btn-quiet { @apply btn border border-line text-ivory hover:border-sage hover:bg-pine; }
   .btn-danger { @apply btn border border-copper/60 text-copper hover:bg-copper/10; }
   .panel { @apply relative min-w-0 rounded-lg border border-line bg-pine/60; }
+  .money .panel { @apply rounded-2xl bg-pine; }
+  .money .btn, .money .field { @apply rounded-xl; }
   .field { @apply w-full rounded-md border border-line bg-deep px-3 py-2.5 text-sm text-ivory placeholder:text-sage/50
            focus:border-lime focus:outline-none; }
   .label { @apply mb-1.5 block text-sm text-sage; }
@@ -80,6 +91,20 @@ h1, h2, h3 { font-family: "Fraunces Variable", Georgia, serif; font-weight: 400;
   .th { @apply px-4 py-3 text-left text-xs font-medium text-sage; }
   .td { @apply px-4 py-3 text-sm; }
 }
+
+/* ---------- silver ---------- */
+.coin { position: relative; display: inline-block; flex: none; border-radius: 9999px; box-shadow: 0 6px 16px -4px rgba(20,16,12,.45);
+  background: repeating-conic-gradient(#7C858D 0deg 1.5deg, #F4F6F8 1.5deg 3deg); overflow: hidden; }
+.coin::before { content: ""; position: absolute; inset: 3.5%; border-radius: 9999px; box-shadow: inset 0 0 0 1px #8C959C, inset 0 2px 5px #fff;
+  background: conic-gradient(from 210deg, #C3C9CE, #FFFFFF 12%, #B4BBC1 24%, #E9ECEE 38%, #A9B1B8 50%, #F9FAFB 63%, #BCC3C8 76%, #EDF0F2 88%, #C3C9CE); }
+.coin > * { position: relative; }
+.shine { position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none; transform: translateX(-130%) skewX(-18deg);
+  background: linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,.95), rgba(255,255,255,0)); animation: glint 7s ease-in-out infinite; }
+@keyframes glint { 0%, 55% { transform: translateX(-130%) skewX(-18deg); } 80%, 100% { transform: translateX(330%) skewX(-18deg); } }
+.scene-in { animation: scene-in 1.2s ease both; }
+@keyframes scene-in { from { opacity: 0; } to { opacity: 1; } }
+/* The Passport is a solid card in the colour of the note, so everything on it is white. */
+.passport-card { --ivory: 255 255 255; --sage: 255 255 255; --copper: 255 255 255; }
 
 /* ---------- animated skylines ---------- */
 .city-scenes .win { animation: twinkle 8s ease-in-out infinite; }
@@ -111,7 +136,7 @@ h1, h2, h3 { font-family: "Fraunces Variable", Georgia, serif; font-weight: 400;
 @keyframes petal { 0% { transform: translate(0, 0); opacity: 0; } 12% { opacity: 0.8; } 100% { transform: translate(-70px, 690px); opacity: 0.5; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .city-scenes *, .text-shine, .float-a, .float-b, .marquee { animation: none !important; }
+  .city-scenes *, .shine, .scene-in, .text-shine, .float-a, .float-b, .marquee { animation: none !important; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

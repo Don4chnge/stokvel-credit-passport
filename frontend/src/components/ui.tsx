@@ -8,8 +8,8 @@ const STATUS_STYLE: Record<string, string> = {
   pending: "border-sage/50 text-sage", invited: "border-sage/50 text-sage", open: "border-sage/50 text-sage",
   upcoming: "border-line text-sage", closed: "border-line text-sage",
   under_review: "border-copper/60 text-copper", expired: "border-copper/60 text-copper",
-  rejected: "border-[#d98a7a]/60 text-[#e6a493]", reversed: "border-[#d98a7a]/60 text-[#e6a493]",
-  revoked: "border-[#d98a7a]/60 text-[#e6a493]", failed: "border-[#d98a7a]/60 text-[#e6a493]",
+  rejected: "border-rose/60 text-rose", reversed: "border-rose/60 text-rose",
+  revoked: "border-rose/60 text-rose", failed: "border-rose/60 text-rose",
 };
 
 export function Badge({ status, label }: { status: string; label?: string }) {
@@ -33,10 +33,10 @@ export function Hash({ value, n = 10 }: { value?: string | null; n?: number }) {
 
 export function Stat({ label, value, hint, testid }: { label: string; value: React.ReactNode; hint?: string; testid?: string }) {
   return (
-    <div className="border-t border-line pt-4" data-testid={testid}>
+    <div className="border-t border-line pt-3" data-testid={testid}>
       <div className="font-serif text-2xl text-ivory">{value}</div>
       <div className="mt-1 text-sm text-sage">{label}</div>
-      {hint && <div className="mt-0.5 text-xs text-sage/70">{hint}</div>}
+      {hint && <div className="mt-0.5 text-xs text-sage">{hint}</div>}
     </div>
   );
 }
@@ -55,7 +55,7 @@ export function TestModeTag() {
 }
 
 export function Notice({ tone = "info", children }: { tone?: "info" | "error" | "success"; children: React.ReactNode }) {
-  const style = tone === "error" ? "border-[#d98a7a]/50 text-[#f0b9ab]" : tone === "success" ? "border-lime/40 text-lime" : "border-line text-sage";
+  const style = tone === "error" ? "border-rose/50 text-rose" : tone === "success" ? "border-lime/40 text-lime" : "border-line text-sage";
   return <div role={tone === "error" ? "alert" : "status"} className={`rounded-md border bg-deep/60 px-4 py-3 text-sm ${style}`}>{children}</div>;
 }
 
@@ -65,7 +65,7 @@ export function Empty({ title, children, action }: { title: string; children?: R
       <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden>
         {Array.from({ length: 12 }).map((_, i) => {
           const a = (i / 12) * Math.PI * 2;
-          return <circle key={i} cx={(22 + Math.cos(a) * 17).toFixed(3)} cy={(22 + Math.sin(a) * 17).toFixed(3)} r="2" fill="none" stroke="#A8B8AE" strokeOpacity=".6" />;
+          return <circle key={i} cx={(22 + Math.cos(a) * 17).toFixed(3)} cy={(22 + Math.sin(a) * 17).toFixed(3)} r="2" fill="none" stroke="currentColor" className="text-sage" />;
         })}
       </svg>
       <h3 className="text-xl">{title}</h3>
@@ -112,7 +112,7 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
     return () => { document.removeEventListener("keydown", onKey); opener?.focus?.(); };
   }, []);
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-deep/80 p-4 sm:items-center" role="dialog" aria-modal="true" aria-label={title}
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 sm:items-center" role="dialog" aria-modal="true" aria-label={title}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div ref={box} className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-lg border border-line bg-forest p-6 shadow-2xl">
         <div className="mb-5 flex items-start justify-between gap-4">
@@ -131,9 +131,9 @@ export function Logo({ size = 26 }: { size?: number }) {
       {Array.from({ length: 12 }).map((_, i) => {
         const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
         return <circle key={i} cx={(16 + Math.cos(a) * 12).toFixed(3)} cy={(16 + Math.sin(a) * 12).toFixed(3)} r={i < 9 ? 2.1 : 1.6}
-          fill={i < 9 ? "#C6E66B" : "none"} stroke={i < 9 ? "none" : "#A8B8AE"} />;
+          fill={i < 9 ? "rgb(var(--lime))" : "none"} stroke={i < 9 ? "none" : "rgb(var(--sage))"} />;
       })}
-      <circle cx="16" cy="16" r="3.2" fill="#F4F1E8" />
+      <circle cx="16" cy="16" r="3.2" fill="rgb(var(--ivory))" />
     </svg>
   );
 }

@@ -75,7 +75,8 @@ class LoginIn(BaseModel):
 class StokvelIn(BaseModel):
     name: Text = Field(min_length=3, max_length=160)
     description: OptText = Field(default=None, max_length=600)
-    purpose: Literal["savings", "groceries", "burial", "investment", "property"] = "savings"
+    purpose: Literal["savings", "rotating", "groceries", "burial", "school", "coins",
+                     "investment", "property", "business", "workplace", "network", "events"] = "savings"
     frequency: Literal["weekly", "monthly"] = "monthly"
     contribution_amount: Decimal = Field(gt=0, le=Decimal("100000"), decimal_places=2)
 

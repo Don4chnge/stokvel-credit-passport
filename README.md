@@ -58,7 +58,7 @@ stokvel contribution behaviour into a portable, transparent record that the memb
 | Lender portal | Open a shared Passport, scoped view, provenance, report download, verification history |
 | Platform administration | Ledger status, checkpoints, tampering simulation, fairness report, audit log |
 | Backend | FastAPI, SQLAlchemy, PostgreSQL or SQLite, Alembic migration, 47 documented endpoints |
-| Tests | 187 backend tests, 24 frontend unit tests, 73 Playwright end-to-end tests including security and WCAG 2.1 AA checks, GitHub Actions CI |
+| Tests | 201 backend tests, 39 frontend unit tests, 78 Playwright end-to-end tests including security and WCAG 2.1 AA checks, GitHub Actions CI |
 
 ## Run it locally
 
@@ -101,10 +101,10 @@ The 16-step demo script is in [docs/DEMO.md](docs/DEMO.md).
 ## Run the tests
 
 ```bash
-cd backend && pytest -q                                   # 187 tests on SQLite
+cd backend && pytest -q                                   # 201 tests on SQLite
 TEST_DATABASE_URL=postgresql://... pytest -q              # the same tests on PostgreSQL
-cd frontend && npm run lint && npm test                   # types and 24 unit tests
-cd frontend && npm run build && npm run e2e               # 73 Playwright tests (starts both servers)
+cd frontend && npm run lint && npm test                   # types and 39 unit tests
+cd frontend && npm run build && npm run e2e               # 78 Playwright tests (starts both servers)
 ```
 
 Results from the last full run are recorded in [docs/TEST_REPORT.md](docs/TEST_REPORT.md).

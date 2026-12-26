@@ -22,6 +22,17 @@ export default function Contributions() {
   }, []);
   useEffect(() => { load().catch((e) => setError(e.message)); }, [load]);
 
+  // The home page links here with the period to pay, so the right window opens straight away.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search), id = q.get("pay");
+    if (!id || !memberships.length) return;
+    window.history.replaceState(null, "", window.location.pathname);
+    for (const m of memberships) {
+      const period = m.payable.find((p: Payable) => p.schedule_id === id);
+      if (period && m.status === "active") setFlow({ membership: m, period, channel: q.get("how") === "cash" ? "self_reported" : "payshap_request", step: "confirm", key: idempotencyKey() });
+    }
+  }, [memberships]);
+
   async function start(reference?: string, paidOn?: string) {
     if (!flow) return;
     setBusy(true); setError("");

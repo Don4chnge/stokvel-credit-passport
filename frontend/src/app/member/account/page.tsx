@@ -53,7 +53,7 @@ export default function Account() {
         <section className="panel p-6"><h2 className="text-2xl">Product analytics</h2>
           <p className="mt-2 max-w-prose text-sm text-sage">Anonymous usage events help improve the product. They carry no names, amounts, references or identity numbers.</p>
           {analyticsConfigured() ? (
-            <label className="mt-4 flex items-center gap-3 text-sm"><input type="checkbox" checked={analytics} onChange={(e) => toggleAnalytics(e.target.checked)} className="h-4 w-4 accent-[#C6E66B]" /> Allow anonymous analytics</label>
+            <label className="mt-4 flex items-center gap-3 text-sm"><input type="checkbox" checked={analytics} onChange={(e) => toggleAnalytics(e.target.checked)} className="h-4 w-4 accent-lime" /> Allow anonymous analytics</label>
           ) : <p className="mt-3 text-sm text-sage">Analytics is switched off in this environment. Nothing is collected.</p>}</section>
         <section className="panel p-6"><h2 className="text-2xl">Delete your account</h2>
           <p className="mt-2 max-w-prose text-sm text-sage">Send a deletion request. Personal details are removed after review. Ledger entries stay in pseudonymised form so the chain remains verifiable. See the <Link href="/privacy#retention" className="text-lime underline underline-offset-4">data retention policy</Link>.</p>

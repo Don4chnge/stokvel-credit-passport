@@ -37,5 +37,5 @@ function Gate({ children }: { children: React.ReactNode }) {
 }
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <PortalShell title="Stokvel management" nav={NAV} allow={allow}><GroupProvider><Gate>{children}</Gate></GroupProvider></PortalShell>;
+  return <PortalShell title="Stokvel management" nav={NAV} allow={allow} live><GroupProvider><Gate>{children}</Gate></GroupProvider></PortalShell>;
 }

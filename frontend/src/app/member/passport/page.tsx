@@ -6,6 +6,7 @@ import { track } from "@/lib/analytics";
 import { day, rand } from "@/lib/format";
 import { PassportCard } from "@/components/PassportCard";
 import { Explanation, FactorBreakdown } from "@/components/FactorBreakdown";
+import { Stamps } from "@/components/Stamps";
 import { Badge, Empty, Hash, Loading, Notice, PageHeader } from "@/components/ui";
 
 export default function Passport() {
@@ -50,6 +51,8 @@ export default function Passport() {
         <PassportCard p={p} verifyUrl={`${origin}/verify/${p.verification_code}`} />
         <div className="panel p-6"><Explanation e={p.explanation} /></div>
       </div>
+
+      <Stamps history={p.history} timeline={p.index.timeline || []} />
 
       <section className="mt-10 grid gap-8 lg:grid-cols-2">
         <div className="panel p-6">

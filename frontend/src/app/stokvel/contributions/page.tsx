@@ -94,7 +94,7 @@ export default function GroupContributions() {
                   <td className="td"><Badge status={p.state} /></td>
                   <td className="td text-right">{p.verified} of {p.eligible}</td>
                   <td className="td text-right text-copper">{p.late || ""}</td>
-                  <td className="td text-right text-[#e6a493]">{p.missed || ""}</td>
+                  <td className="td text-right text-rose">{p.missed || ""}</td>
                   <td className="td text-right" title={p.outstanding_members.join(", ")}>{p.outstanding || ""}{p.awaiting_review ? <span className="ml-1 text-xs text-sage">(+{p.awaiting_review} in review)</span> : null}</td>
                   <td className="td whitespace-nowrap text-right font-serif">{rand(p.collected)}<span className="ml-1 text-xs text-sage">of {rand(p.expected)}</span></td>
                 </tr>
