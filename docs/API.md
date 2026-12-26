@@ -17,8 +17,8 @@ Errors use `{"detail": "..."}` with these statuses: 401 not signed in, 403 not a
 | GET /members/me/contributions, /members/me/memberships | member | Own records and payable periods |
 | GET, POST /members/me/passport; GET /members/me/passport/pdf | member | Passport snapshot and PDF |
 | GET /members/me/export; POST /members/me/deletion-request | member | Data access and deletion |
-| POST /contributions | member | Start or record a contribution. Needs `Idempotency-Key` |
-| POST /contributions/{id}/verify, /reject, /reverse | treasurer, owner | Review decisions |
+| POST /contributions | member | Start or record a contribution. Needs `Idempotency-Key`. `paid_on` gives the real payment date for a self-reported payment |
+| POST /contributions/{id}/verify, /reject, /reverse | treasurer, owner | Review decisions. Verify accepts `paid_on` to correct the payment date |
 | POST /contributions/{id}/dispute | owning member | Report an incorrect record |
 | GET /contributions/{id}/receipt | owner of record, managers | Receipt with payment status |
 | POST /payments/{contribution_id}/simulate | owning member | TEST MODE outcome |

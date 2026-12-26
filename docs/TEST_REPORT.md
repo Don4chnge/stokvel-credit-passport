@@ -5,11 +5,11 @@ Playwright 1.63, PostgreSQL 16).
 
 | Suite | Command | Result |
 | --- | --- | --- |
-| Backend on SQLite | `cd backend && pytest -q` | 169 passed |
+| Backend on SQLite | `cd backend && pytest -q` | 187 passed |
 | Backend on PostgreSQL 16 | `TEST_DATABASE_URL=postgresql://... pytest -q` | 169 passed |
 | Migrations | `alembic upgrade head` on PostgreSQL, downgrade to 0001 and upgrade again | Applied both ways |
 | Frontend types | `npm run lint` | No errors |
-| Frontend unit tests | `npm test` | 21 passed |
+| Frontend unit tests | `npm test` | 24 passed |
 | Frontend production build | `npm run build` | 25 routes built |
 | End to end, desktop | `npm run e2e` | 70 passed |
 | Ledger database rule | UPDATE, DELETE and TRUNCATE on `ledger_events` after migration 0003, PostgreSQL 16 | All three rejected |
