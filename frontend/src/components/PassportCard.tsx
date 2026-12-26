@@ -7,7 +7,7 @@ import { day, rand } from "@/lib/format";
 export type PassportData = {
   member_name: string; passport_id: string; verification_code?: string; generated_at?: string;
   last_verified_at?: string | null; is_synthetic?: boolean;
-  index?: { score: number; provisional: boolean; model_version: string; timeline?: RingTick[] };
+  index?: { score: number; provisional: boolean; confidence?: string; model_version: string; timeline?: RingTick[] };
   totals?: { total_verified: string; verified_count: number; on_time_percentage: number | null; participation_months: number };
 };
 
@@ -51,6 +51,7 @@ export function PassportCard({ p, verifyUrl, animate = false, illustrative = fal
         <dl className="grid gap-1 text-xs text-sage">
           <div className="flex gap-2"><dt>Last verified contribution</dt><dd className="text-ivory">{day(p.last_verified_at)}</dd></div>
           {p.generated_at && <div className="flex gap-2"><dt>Issued</dt><dd className="text-ivory">{day(p.generated_at)}</dd></div>}
+          {p.index?.confidence && <div className="flex gap-2"><dt>Confidence</dt><dd className="capitalize text-ivory">{p.index.confidence}</dd></div>}
           {p.index && <div className="flex gap-2"><dt>Model</dt><dd className="font-mono text-ivory">{p.index.model_version}</dd></div>}
           {p.verification_code && <div className="flex gap-2"><dt>Verification code</dt><dd className="font-mono text-ivory">{p.verification_code}</dd></div>}
         </dl>

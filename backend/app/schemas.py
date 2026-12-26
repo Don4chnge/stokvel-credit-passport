@@ -1,3 +1,4 @@
+from datetime import date
 from decimal import Decimal
 from typing import Literal
 
@@ -96,6 +97,11 @@ class ContributionIn(BaseModel):
     schedule_id: str
     channel: Literal["self_reported", "payshap_request"] = "self_reported"
     reference: str | None = Field(default=None, max_length=64, pattern=r"^[A-Za-z0-9 ._/\-]*$")
+    paid_on: date | None = None  # self-reported payments only. Empty means today
+
+
+class VerifyIn(BaseModel):
+    paid_on: date | None = None  # the date on the bank statement or receipt, when it differs
 
 
 class NoteIn(BaseModel):

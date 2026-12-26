@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, idempotencyKey } from "@/lib/api";
 import { track } from "@/lib/analytics";
-import { day, dayTime, METHOD_LABEL, rand } from "@/lib/format";
+import { day, dayTime, METHOD_LABEL, rand, todayInput } from "@/lib/format";
 import { Badge, Empty, Hash, Loading, Modal, Notice, PageHeader, TestModeTag } from "@/components/ui";
 
 type Payable = { schedule_id: string; period_label: string; due_date: string; amount: string; overdue: boolean };
@@ -22,12 +22,12 @@ export default function Contributions() {
   }, []);
   useEffect(() => { load().catch((e) => setError(e.message)); }, [load]);
 
-  async function start(reference?: string) {
+  async function start(reference?: string, paidOn?: string) {
     if (!flow) return;
     setBusy(true); setError("");
     try {
       const c = await api("/contributions", { method: "POST", headers: { "Idempotency-Key": flow.key },
-        body: { stokvel_id: flow.membership.stokvel_id, schedule_id: flow.period.schedule_id, channel: flow.channel, reference: reference || null } });
+        body: { stokvel_id: flow.membership.stokvel_id, schedule_id: flow.period.schedule_id, channel: flow.channel, reference: reference || null, paid_on: paidOn || null } });
       void track("contribution_initiated", { channel: flow.channel });
       setFlow({ ...flow, contribution: c, step: flow.channel === "payshap_request" ? "pending" : "recorded" });
       await load();
@@ -132,8 +132,11 @@ export default function Contributions() {
             <button className="btn-primary mt-5" disabled={busy} onClick={() => start()}>Send payment request</button>
           </>)}
           {flow.step === "confirm" && flow.channel === "self_reported" && (
-            <form onSubmit={(e) => { e.preventDefault(); void start(String(new FormData(e.currentTarget).get("reference") || "")); }} className="space-y-4">
+            <form onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); void start(String(f.get("reference") || ""), String(f.get("paid_on") || "")); }} className="space-y-4">
               <p className="text-sm text-sage">Use this after an EFT or cash deposit. The record stays pending until your treasurer checks it against the group account.</p>
+              <div><label className="label" htmlFor="paid_on">Date you paid</label>
+                <input id="paid_on" name="paid_on" type="date" required defaultValue={todayInput()} max={todayInput()} className="field" />
+                <p className="mt-1 text-xs text-sage">Use the date on your slip. Your treasurer checks it.</p></div>
               <div><label className="label" htmlFor="reference">Bank reference (optional)</label>
                 <input id="reference" name="reference" maxLength={64} pattern="[A-Za-z0-9 ._/\-]*" className="field font-mono" placeholder="EFT 25 NOV DLAMINI" /></div>
               <button className="btn-primary" disabled={busy}>Record payment</button>

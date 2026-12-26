@@ -87,7 +87,8 @@ def passport_pdf(p: dict, shared: bool = False) -> bytes:
         c.setFillColor(MUTED)
         c.drawRightString(W - x0 - 46 * mm, cy + card_h - 36 * mm, "Contribution Reliability Index, out of 100")
         c.drawRightString(W - x0 - 46 * mm, cy + card_h - 41 * mm,
-                          f"Model {idx['model_version']}" + ("  ·  Provisional" if idx.get("provisional") else ""))
+                          f"Model {idx['model_version']}" + ("  ·  Provisional" if idx.get("provisional") else "")
+                          + (f"  ·  {idx['confidence'].title()} confidence" if idx.get("confidence") else ""))
 
     link = f"{get_settings().frontend_url}/verify/{p['verification_code']}"
     code = qr.QrCodeWidget(link, barFillColor=FOREST)

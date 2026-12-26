@@ -1,6 +1,6 @@
 # Contribution Reliability Index (CRI)
 
-Model version `cri-1.0.0`. A deterministic, rule-based index from 0 to 100.
+Model version `cri-1.1.0`. A deterministic, rule-based index from 0 to 100.
 
 **It is not a credit bureau score.** The weights are experimental. They have not been validated against
 lending outcomes. No real pilot data exists yet.
@@ -35,6 +35,29 @@ Design choices:
 - A miss lowers the index for a time. A recovery restores part of it.
 - A miss with no later period yet gets a neutral recovery value, not zero.
 - Fewer than three due periods makes the index provisional.
+
+## Short histories (new in cri-1.1.0)
+
+Under `cri-1.0.0`, three perfect months scored 87, the same as 24 months with one miss. The index is now
+limited by the calendar months of history behind it, with straight lines between these points:
+
+| Months of history | Highest index | Confidence |
+| --- | --- | --- |
+| 3 | 55 | Low |
+| 6 | 65 | Medium |
+| 12 | 80 | Medium |
+| 24 or more | 100 | High |
+
+The member sees the limit and the reason. These limits are a judgement, not a statistical result. Version
+`cri-1.0.0` stays in `score_models`, switched off, so old snapshots remain reproducible.
+
+## Dates and periods
+
+- The date paid is the date the member states, confirmed or corrected by the treasurer. Corrections are in
+  the audit log. Future dates are refused.
+- The date paid is not part of the hashed ledger event, so the hash chain does not protect it. Adding it
+  needs a new event version. Do this before a pilot.
+- Groups always have upcoming periods. If a group lapses, the skipped periods are not counted as missed.
 
 ## Why no machine learning yet
 

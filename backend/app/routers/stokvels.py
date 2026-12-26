@@ -13,24 +13,10 @@ from ..models import (
     Contribution, ContributionSchedule, PaymentRequest, Stokvel, StokvelMembership, User, utcnow,
 )
 from ..payments import get_provider
-from ..schemas import ContributionIn, DisputeIn, InviteIn, JoinIn, NoteIn, RoleIn, SimulateIn, StokvelIn
+from ..schemas import ContributionIn, DisputeIn, InviteIn, JoinIn, NoteIn, RoleIn, SimulateIn, StokvelIn, VerifyIn
+from ..services import build_schedules, next_month
 
 router = APIRouter(tags=["stokvels", "contributions"])
-
-
-def next_month(d: date) -> date:
-    y, m = (d.year + 1, 1) if d.month == 12 else (d.year, d.month + 1)
-    return date(y, m, min(d.day, 28))
-
-
-def build_schedules(stokvel: Stokvel, start: date, count: int) -> list[ContributionSchedule]:
-    out, d = [], start
-    for _ in range(count):
-        label = d.strftime("%b %Y") if stokvel.frequency == "monthly" else f"{d.isocalendar().year}-W{d.isocalendar().week:02d}"
-        out.append(ContributionSchedule(stokvel_id=stokvel.id, period_label=label, due_date=d,
-                                        amount=stokvel.contribution_amount))
-        d = next_month(d) if stokvel.frequency == "monthly" else d + timedelta(days=7)
-    return out
 
 
 def _stokvel(db: Session, stokvel_id: str) -> Stokvel:
@@ -228,6 +214,8 @@ def calendar(stokvel_id: str, user: User = Depends(require_member), db: Session 
     if me.role not in services.MANAGE_ROLES:
         raise HTTPException(403, "Your role does not allow this action.")
     today = utcnow().date()
+    if services.ensure_schedules(db, s, today):
+        db.commit()
     cfg = services.active_model(db).config
     window = cfg["missed_after_days_weekly"] if s.frequency == "weekly" else cfg["missed_after_days"]
     members = [m for m in s.memberships if m.status == "active" and m.joined_on]
@@ -274,19 +262,33 @@ def create_contribution(body: ContributionIn, user: User = Depends(require_membe
         raise HTTPException(404, "Contribution period not found.")
     if not m.joined_on or sch.due_date < m.joined_on:
         raise HTTPException(422, "That period is before you joined this stokvel.")
+    paid_at = None
+    if body.paid_on:
+        if body.channel != "self_reported":
+            raise HTTPException(422, "The payment provider sets the date for this kind of payment.")
+        paid_at = services.paid_on_to_datetime(body.paid_on, sch.due_date)
     c, created = services.create_contribution(db, member=user, stokvel=s, schedule=sch, channel=body.channel,
-                                              idempotency_key=idempotency_key, reference=body.reference)
+                                              idempotency_key=idempotency_key, reference=body.reference,
+                                              paid_at=paid_at)
     db.commit()
     return {**services.serialize_contribution(c), "created": created,
             "test_mode": get_settings().payment_test_mode if c.channel == "payshap_request" else None}
 
 
 @router.post("/contributions/{contribution_id}/verify")
-def verify(contribution_id: str, user: User = Depends(require_member), db: Session = Depends(get_db)):
+def verify(contribution_id: str, body: VerifyIn | None = None, user: User = Depends(require_member), db: Session = Depends(get_db)):
     c = _contribution(db, contribution_id)
     services.require_membership(db, c.stokvel_id, user, permission="can_verify_contributions")
     if c.member_id == user.id:
         raise HTTPException(403, "You cannot verify your own contribution. Another treasurer or the owner must review.")
+    if body and body.paid_on and c.status in ("pending", "under_review"):
+        if c.channel != "self_reported":
+            raise HTTPException(422, "The payment provider sets the date for this kind of payment.")
+        confirmed = services.paid_on_to_datetime(body.paid_on, c.schedule.due_date)
+        if not c.paid_at or confirmed.date() != c.paid_at.date():
+            services.audit(db, user, "contribution.date_corrected", "contribution", c.id,
+                           {"from": c.paid_at.date().isoformat() if c.paid_at else None, "to": body.paid_on.isoformat()})
+            c.paid_at = confirmed
     services.verify_contribution(db, c, method="manually_verified", actor=user)
     services.compute_score(db, c.member_id)
     db.commit()

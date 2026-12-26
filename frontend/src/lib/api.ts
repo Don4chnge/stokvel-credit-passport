@@ -1,3 +1,5 @@
+import { ensureAwake, patientGet } from "./wake";
+
 export class ApiError extends Error {
   status: number;
   constructor(status: number, message: string) {
@@ -9,13 +11,16 @@ export class ApiError extends Error {
 type Options = { method?: string; body?: unknown; headers?: Record<string, string> };
 
 export async function api<T = any>(path: string, opts: Options = {}): Promise<T> {
-  const res = await fetch(`/api/v1${path}`, {
-    method: opts.method || "GET",
+  const method = opts.method || "GET";
+  const init: RequestInit = {
+    method,
     credentials: "same-origin",
     headers: { ...(opts.body !== undefined ? { "Content-Type": "application/json" } : {}), ...opts.headers },
     body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
     cache: "no-store",
-  });
+  };
+  if (method !== "GET") await ensureAwake();
+  const res = method === "GET" ? await patientGet(`/api/v1${path}`, init) : await fetch(`/api/v1${path}`, init);
   if (res.status === 204) return undefined as T;
   let data: any = null;
   try { data = await res.json(); } catch { /* empty body */ }
