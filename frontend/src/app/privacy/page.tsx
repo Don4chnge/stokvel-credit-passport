@@ -12,6 +12,7 @@ const DATA = [
   ["Passport and sharing", "Passport snapshots, sharing links (stored as hashes), who opened them and when", "To let you share your Passport and see every access"],
   ["Consent records", "Terms version and time you accepted, your confirmation that you are 18 or older", "To prove what you agreed to"],
   ["Security log", "Sign-ins, failed sign-ins, verifications and administration actions, with IP address", "To detect misuse and investigate disputes"],
+  ["Fraud checks", "Unusual patterns in payment approvals, any reply you send, and the decision", "To protect groups from false records. A person decides. Your index does not change and lenders do not see it"],
   ["Fairness audit (optional)", "Age band and gender, only where provided", "To check that the index treats groups fairly. Never used to calculate your index"],
   ["Pilot interest form", "Name, email, organisation, your message", "To contact you about the pilot, only with your consent"],
 ];
@@ -35,6 +36,7 @@ export default function Privacy() {
       <LegalBlock id="sharing" title="3. Who sees your information">
         <ul><li><strong>Lenders:</strong> only through a sharing link you create, only the fields you choose, until the link expires or you revoke it.</li>
           <li><strong>Your stokvel:</strong> owners, treasurers and administrators of your stokvel see your contribution records in that stokvel.</li>
+          <li><strong>Platform administrators:</strong> see the records behind a fraud check. If a check mentions you, it shows on your Passport page and you can reply.</li>
           <li><strong>Service providers:</strong> hosting and database providers that run the service for us, under contract. See the <Link href="/cookies">cookie policy</Link> and the list of third parties on the <Link href="/legal#third-parties">regulatory page</Link>.</li></ul>
         <p>We do not sell personal information. We do not approve or decline credit.</p>
       </LegalBlock>
@@ -46,6 +48,7 @@ export default function Privacy() {
       <LegalBlock id="rights" title="5. Your rights">
         <ul><li><strong>Access:</strong> download everything held about you from Account and privacy.</li>
           <li><strong>Correction:</strong> report an incorrect contribution from your Contributions page.</li>
+          <li><strong>Fraud checks:</strong> give your side of a check from your Passport page. A reply to a confirmed check is looked at again.</li>
           <li><strong>Deletion:</strong> send a deletion request from Account and privacy, or email {BUSINESS.privacyEmail}. We act within 30 days.</li>
           <li><strong>Objection and withdrawal:</strong> revoke any sharing link and switch analytics off at any time.</li>
           <li><strong>Complaint:</strong> you may complain to the Information Regulator of South Africa (inforegulator.org.za).</li></ul>

@@ -68,6 +68,19 @@ export default function SharedPassport({ params }: { params: Promise<{ token: st
         </div>
       </div>
 
+      {p.totals?.proof && (
+        <section className="panel mt-8 p-6" data-testid="proof-mix">
+          <h2 className="text-xl">Who confirmed the payments</h2>
+          <div className="mt-4 flex h-3 overflow-hidden rounded-full bg-line" aria-hidden>
+            <span className="bg-[#2B3A9E]" style={{ flexGrow: p.totals.proof.bank }} /><span className="bg-[#B9832F]" style={{ flexGrow: p.totals.proof.signed }} />
+          </div>
+          <dl className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div><dt className="font-semibold">{p.totals.proof.bank} confirmed by the payment provider</dt><dd className="text-sm text-sage">Checked without relying on the group.</dd></div>
+            <div><dt className="font-semibold">{p.totals.proof.signed} signed for by a treasurer</dt><dd className="text-sm text-sage">Cash or EFT, checked by someone in the group.</dd></div>
+          </dl>
+        </section>
+      )}
+
       {p.explanation && (
         <section className="mt-10 grid gap-8 lg:grid-cols-2">
           <div className="panel p-6"><h2 className="mb-3 text-2xl">Index explanation</h2><Explanation e={{ ...p.explanation, headline: p.explanation.headline.replace("Your reliability index", "The reliability index"), improvements: [] }} /></div>

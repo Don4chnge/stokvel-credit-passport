@@ -128,6 +128,7 @@ test.describe("member and lender journey", () => {
     await page.getByLabel("Passport sharing link").fill(shareLink);
     await page.getByRole("button", { name: "Open Passport" }).click();
     await expect(page.getByTestId("verification-banner")).toContainText("Verified Passport");
+    await expect(page.getByTestId("proof-mix")).toContainText(/\d+ confirmed by the payment provider/);
     await expect(page.getByTestId("passport-name")).toHaveText("Nomvula Dlamini");
     await expect(page.getByTestId("shared-history").locator("tbody tr")).toHaveCount(12);
     await expect(page.getByText("Index explanation, not shared")).toBeVisible();

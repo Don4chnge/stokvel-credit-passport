@@ -450,6 +450,8 @@ def generate_passport(db: Session, user: User) -> PassportReport:
             "late": counts["late"], "missed": counts["missed"],
             "on_time_percentage": round(100 * counts["on_time"] / counts["due"], 1) if counts["due"] else None,
             "participation_months": score["participation_months"],
+            "proof": {"bank": sum(c.verification_method == "provider_confirmed" for c in verified),
+                      "signed": sum(c.verification_method == "manually_verified" for c in verified)},
         },
         "history": [{
             "date": (c.paid_at or c.verified_at).date().isoformat(), "due_date": c.schedule.due_date.isoformat(),

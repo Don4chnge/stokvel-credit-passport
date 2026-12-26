@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .. import services
+from .. import risk, services
 from ..db import get_db
 from ..deps import client_ip, get_current_user, parse_uuid, require_admin, require_lender, require_member, serialize_user
 from ..models import (
@@ -92,6 +92,7 @@ def export_my_data(user: User = Depends(require_member), db: Session = Depends(g
         "sharing": [{"id": str(c.id), "recipient": c.recipient_label, "scopes": c.scopes,
                      "created_at": c.created_at.isoformat(), "expires_at": c.expires_at.isoformat(),
                      "revoked_at": c.revoked_at.isoformat() if c.revoked_at else None} for c in consents],
+        "checks": [risk.for_member(f, user) for f in risk.flags_about(db, user)],
     }
 
 

@@ -1,3 +1,4 @@
+import logging
 import secrets
 from datetime import date, timedelta
 
@@ -5,7 +6,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from .. import services
+from .. import risk, services
 from ..config import get_settings
 from ..db import get_db
 from ..deps import client_ip, get_current_user, parse_uuid, require_member
@@ -16,6 +17,7 @@ from ..payments import get_provider
 from ..schemas import ContributionIn, DisputeIn, InviteIn, JoinIn, NoteIn, RoleIn, SimulateIn, StokvelIn, VerifyIn
 from ..services import build_schedules, next_month
 
+log = logging.getLogger(__name__)
 router = APIRouter(tags=["stokvels", "contributions"])
 
 
@@ -275,6 +277,16 @@ def create_contribution(body: ContributionIn, user: User = Depends(require_membe
             "test_mode": get_settings().payment_test_mode if c.channel == "payshap_request" else None}
 
 
+def _look_for_patterns(db: Session, stokvel_id) -> None:
+    """Runs after the approval is saved, so a problem in the fraud checks never blocks a payment."""
+    try:
+        risk.scan_stokvel(db, db.get(Stokvel, stokvel_id))
+        db.commit()
+    except Exception:
+        db.rollback()
+        log.exception("Fraud checks failed after an approval")
+
+
 @router.post("/contributions/{contribution_id}/verify")
 def verify(contribution_id: str, body: VerifyIn | None = None, user: User = Depends(require_member), db: Session = Depends(get_db)):
     c = _contribution(db, contribution_id)
@@ -292,6 +304,7 @@ def verify(contribution_id: str, body: VerifyIn | None = None, user: User = Depe
     services.verify_contribution(db, c, method="manually_verified", actor=user)
     services.compute_score(db, c.member_id)
     db.commit()
+    _look_for_patterns(db, c.stokvel_id)
     return services.serialize_contribution(c, include_member=True)
 
 

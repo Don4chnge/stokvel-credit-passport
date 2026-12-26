@@ -7,6 +7,7 @@ import { day, rand } from "@/lib/format";
 import { PassportCard } from "@/components/PassportCard";
 import { Explanation, FactorBreakdown } from "@/components/FactorBreakdown";
 import { Stamps } from "@/components/Stamps";
+import { Checks } from "@/components/Checks";
 import { Badge, Empty, Hash, Loading, Notice, PageHeader } from "@/components/ui";
 
 export default function Passport() {
@@ -52,6 +53,7 @@ export default function Passport() {
         <div className="panel p-6"><Explanation e={p.explanation} /></div>
       </div>
 
+      <Checks />
       <Stamps history={p.history} timeline={p.index.timeline || []} />
 
       <section className="mt-10 grid gap-8 lg:grid-cols-2">

@@ -113,6 +113,11 @@ class DisputeIn(BaseModel):
     note: Text = Field(min_length=5, max_length=500)
 
 
+class RiskDecisionIn(BaseModel):
+    decision: Literal["cleared", "confirmed"]
+    note: Text = Field(min_length=5, max_length=500)
+
+
 class SimulateIn(BaseModel):
     outcome: Literal["success", "fail", "reverse"]
 
