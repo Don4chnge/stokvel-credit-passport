@@ -4,7 +4,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { homeFor, useAuth, User } from "@/lib/auth";
-import { Logo, Notice } from "@/components/ui";
+import { AuthFrame } from "@/components/AuthFrame";
+import { Notice } from "@/components/ui";
 
 function SignIn() {
   const router = useRouter();
@@ -28,8 +29,7 @@ function SignIn() {
   }
 
   return (
-    <main id="main" className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-5 py-12">
-      <Link href="/" className="mb-10 flex items-center gap-2.5 font-serif text-lg"><Logo /> Stokvel Credit Passport</Link>
+    <AuthFrame>
       <h1 className="text-3xl">Sign in</h1>
       <p className="mt-2 text-sage">Members, treasurers and lenders use the same sign in.</p>
       <form onSubmit={submit} className="mt-8 space-y-4" noValidate={false}>
@@ -39,7 +39,7 @@ function SignIn() {
         <button className="btn-primary w-full py-3" disabled={busy}>{busy ? "Signing in" : "Sign in"}</button>
       </form>
       <p className="mt-6 text-sm text-sage">New here? <Link href="/register" className="text-lime underline underline-offset-4">Create an account</Link></p>
-    </main>
+    </AuthFrame>
   );
 }
 

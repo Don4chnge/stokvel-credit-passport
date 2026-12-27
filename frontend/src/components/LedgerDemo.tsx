@@ -73,7 +73,7 @@ export function LedgerDemo() {
               <div>
                 <p className="text-sm">{s.row.member} paid <span className={edited ? "text-rose line-through" : ""}>{rand(s.row.amount)}</span>
                   {edited && <span className="ml-2 text-rose">{rand("5000")}</span>} on {s.row.date}</p>
-                <p className="hash break-all">{s.hash.slice(0, 24)}… links to {s.prev.slice(0, 10)}…</p>
+                <p className="hash whitespace-normal break-all">{s.hash.slice(0, 24)}… links to {s.prev.slice(0, 10)}…</p>
               </div>
               <span className={`text-xs ${check[i] ? "text-lime" : "text-rose"}`}>{check[i] ? "Verified" : edited ? "Hash mismatch" : "Chain broken upstream"}</span>
             </li>

@@ -25,7 +25,7 @@ const LICENCES = [
   ["Fraunces", "Headline typeface", "SIL Open Font License 1.1"],
   ["Instrument Sans", "Interface typeface", "SIL Open Font License 1.1"],
   ["IBM Plex Mono", "Hashes and identifiers", "SIL Open Font License 1.1"],
-  ["City skylines, logo, contribution ring", "Illustrations", "Original artwork made for this product. No stock photographs or third-party images are used"],
+  ["Note and coin patterns, logo, contribution ring", "Illustrations", "Original artwork made for this product. No pictures of real banknotes or coins, stock photographs or third-party images are used"],
   ["Next.js, React, Recharts, Motion, qrcode.react", "Frontend libraries", "MIT or ISC licences"],
   ["FastAPI, SQLAlchemy, Pydantic, ReportLab", "Backend libraries", "MIT or BSD licences"],
 ];

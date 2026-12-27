@@ -1,5 +1,5 @@
 /**
- * The notes and coins shown at the top of the portals, and the colours they give the page.
+ * The notes and coins shown on the front page, sign-in pages and portals, and the colours they give the page.
  * Every pattern here is our own drawing. Pictures of real South African notes and coins need written
  * permission from the South African Reserve Bank, so none are used.
  */
@@ -37,6 +37,9 @@ export const EVERY_MS = 7000;
 const triplet = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(" ");
 /** CSS variables read by the Tailwind colours. */
 export const themeVars = (s: Scene) => ({ "--lime": triplet(s.main), "--forest": triplet(s.soft), "--passport": s.main }) as React.CSSProperties;
+/** For anything printed straight onto a note or coin: text, links and buttons all use that note's ink. */
+export const inkVars = (s: Scene) => ({ "--ivory": triplet(s.ink), "--sage": triplet(s.ink), "--lime": triplet(s.ink), "--line": triplet(s.ink),
+  "--forest": s.coin ? "255 255 255" : triplet(s.main), "--pine": s.coin ? "255 255 255" : triplet(s.deep) }) as React.CSSProperties;
 
 /** One unbroken line, the way a geometric lathe draws a banknote rosette. */
 export function rosette(radius: number, swing: number, waves: number, turns: number, points: number, squash = 1, cx = 284, cy = 142): string {

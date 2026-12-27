@@ -9,14 +9,14 @@
 
 <a href="https://github.com/Don4chnge/stokvel-credit-passport/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/Don4chnge/stokvel-credit-passport/actions/workflows/ci.yml/badge.svg"></a>
 <img alt="Hosted on Netlify, Render and Neon" src="https://img.shields.io/badge/hosted%20on-Netlify%20%2B%20Render%20%2B%20Neon-1C2B26">
-<img alt="263 automated tests" src="https://img.shields.io/badge/tests-263%20automated-1C2B26">
+<img alt="333 automated tests" src="https://img.shields.io/badge/tests-333%20automated-1C2B26">
 <img alt="Security checklist 20 of 20" src="https://img.shields.io/badge/security%20checklist-20%20of%2020-1C2B26">
 <img alt="Payments in test mode" src="https://img.shields.io/badge/payments-TEST%20MODE-B78A62">
 <img alt="Demo data is 100 percent synthetic" src="https://img.shields.io/badge/demo%20data-100%25%20synthetic-B78A62">
 
 Designed and built by **Thabang Manyama**
 
-<a href="https://stokvel-credit-passport.netlify.app"><img alt="Home page: the headline over an animated Cape Town skyline" src="docs/images/hero.jpg" width="100%"></a>
+<a href="https://stokvel-credit-passport.netlify.app"><img alt="Home page: the headline on a green panel drawn like a R10 note" src="docs/images/hero.jpg" width="100%"></a>
 
 </div>
 
@@ -26,7 +26,7 @@ to a minute while the free API host wakes up.
 
 | Member overview | Ledger integrity |
 | --- | --- |
-| <img alt="Member overview with a reliability index of 77 out of 100 and a plain explanation" src="docs/images/member.jpg"> | <img alt="Platform ledger with 2160 events, a verified hash chain and a tampering simulation" src="docs/images/ledger.jpg"> |
+| <img alt="Member overview with the R10 panel, a line of history and the next payment" src="docs/images/member.jpg"> | <img alt="Platform ledger with 2239 events, a verified hash chain and a tampering simulation" src="docs/images/ledger.jpg"> |
 
 A working prototype of a financial identity platform for South African stokvel members. It turns verified
 stokvel contribution behaviour into a portable, transparent record that the member owns and controls.
@@ -52,12 +52,12 @@ stokvel contribution behaviour into a portable, transparent record that the memb
 
 | Area | Contents |
 | --- | --- |
-| Public website | Animated hero that moves by itself through drawn skylines of ten South African cities, privacy, terms, refund and cookie policies, cookie banner, problem, five-step journey, sample Passport, live in-browser hash-chain demo, consent, lender section, FAQ, pilot registration, legal pages |
+| Public website | Panels drawn in the style of South African notes and silver coins that change by themselves, set the page colours and carry a line of history, on the home, sign-in and register pages. Privacy, terms, refund and cookie policies, cookie banner, problem, five-step journey, sample Passport, live in-browser hash-chain demo, consent, lender section, FAQ, pilot registration, legal pages |
 | Member portal | Overview with the contribution ring, contributions (pay, record, report a problem), Passport and PDF, consent centre, account and privacy |
 | Stokvel management | Group overview, review queue, contribution calendar and reconciliation, members and roles, ledger with integrity check and tampering simulation |
 | Lender portal | Open a shared Passport, scoped view, provenance, report download, verification history |
 | Platform administration | Ledger status, checkpoints, tampering simulation, fairness report, audit log |
-| Backend | FastAPI, SQLAlchemy, PostgreSQL or SQLite, Alembic migration, 47 documented endpoints |
+| Backend | FastAPI, SQLAlchemy, PostgreSQL or SQLite, Alembic migration, 58 documented endpoints |
 | Tests | 214 backend tests, 39 frontend unit tests, 80 Playwright end-to-end tests including security and WCAG 2.1 AA checks, GitHub Actions CI |
 
 ## Run it locally
