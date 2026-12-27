@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { day, dayTime, rand } from "@/lib/format";
+import { SeatRing } from "@/components/SeatRing";
 import { useGroup } from "@/lib/group";
 import { Badge, Hash, PageHeader, Stat } from "@/components/ui";
 
@@ -20,6 +21,17 @@ export default function GroupOverview() {
     <>
       <PageHeader title={group.name} lead={`${rand(group.contribution_amount)} ${group.frequency}. Join code ${group.join_code}.`}
         actions={<Link href="/stokvel/contributions" className="btn-primary">Review contributions{group.pending_reviews ? ` (${group.pending_reviews})` : ""}</Link>} />
+      {group.eligible_current > 0 && (
+        <section className="panel mb-10 flex flex-wrap items-center gap-6 p-5" aria-label="This period">
+          <SeatRing paid={group.paid_current} waiting={group.pending_reviews} seats={group.eligible_current} />
+          <div>
+            <p className="text-sm text-sage">{group.current_period}, confirmed so far</p>
+            <p className="font-serif text-3xl font-semibold">{rand(Number(group.period_target) - Number(group.outstanding_current))}</p>
+            <p className="text-sm text-sage">of {rand(group.period_target)}, due {day(group.current_due_date)}</p>
+            <p className="mt-2">{group.pending_reviews ? `${group.pending_reviews} to check` : "Nothing to check"}, {group.eligible_current - group.paid_current} not confirmed yet</p>
+          </div>
+        </section>
+      )}
       <section className="grid grid-cols-2 gap-x-8 gap-y-8 md:grid-cols-4" aria-label="Group summary">
         <Stat label="Active members" value={group.member_count} testid="stat-members" />
         <Stat label={`Target for ${group.current_period || "this period"}`} value={rand(group.period_target)} />

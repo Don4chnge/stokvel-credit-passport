@@ -4,15 +4,18 @@ const config: Config = {
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
+      // Colours are live CSS variables. Public pages use the defaults in globals.css.
+      // Inside the portals they follow the banknote on show, see src/lib/money.ts.
       colors: {
-        forest: "#101B19",
-        pine: "#1C2B26",
-        ivory: "#F4F1E8",
-        lime: "#C6E66B",
-        copper: "#B78A62",
-        sage: "#A8B8AE",
-        line: "#2B3D36",
-        deep: "#0B1412",
+        forest: "rgb(var(--forest) / <alpha-value>)",
+        pine: "rgb(var(--pine) / <alpha-value>)",
+        ivory: "rgb(var(--ivory) / <alpha-value>)",
+        lime: "rgb(var(--lime) / <alpha-value>)",
+        copper: "rgb(var(--copper) / <alpha-value>)",
+        sage: "rgb(var(--sage) / <alpha-value>)",
+        line: "rgb(var(--line) / <alpha-value>)",
+        deep: "rgb(var(--deep) / <alpha-value>)",
+        rose: "rgb(var(--rose) / <alpha-value>)",
       },
       fontFamily: {
         serif: ['"Fraunces Variable"', "Georgia", "serif"],

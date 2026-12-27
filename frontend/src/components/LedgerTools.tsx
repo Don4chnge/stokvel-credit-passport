@@ -38,7 +38,7 @@ export function LedgerTools({ onVerified }: { onVerified?: (r: any) => void }) {
               <div className="flex justify-between gap-4"><dt className="text-sage">Head hash</dt><dd><Hash value={result.head_hash} /></dd></div>
               <div className="flex justify-between gap-4"><dt className="text-sage">Checkpoints matched</dt><dd className="font-mono text-xs">{result.checkpoint_count}</dd></div>
             </dl>
-            {result.failures.map((f: any) => <p key={`${f.seq}-${f.code}`} className="mt-2 text-sm text-[#e6a493]">{f.message}</p>)}
+            {result.failures.map((f: any) => <p key={`${f.seq}-${f.code}`} className="mt-2 text-sm text-rose">{f.message}</p>)}
           </div>
         )}
       </section>
@@ -49,12 +49,12 @@ export function LedgerTools({ onVerified }: { onVerified?: (r: any) => void }) {
         <button className="btn-danger mt-4" onClick={simulate} disabled={busy === "sim"}>{busy === "sim" ? "Running" : "Simulate a tampered record"}</button>
         {sim && (
           <div className="mt-5 space-y-3 border-t border-line pt-4 text-sm" data-testid="tamper-outcome">
-            <p>Event <span className="font-mono">#{sim.target_seq}</span> changed from {rand(sim.original_amount)} to <span className="text-[#e6a493]">{rand(sim.tampered_amount)}</span>.</p>
+            <p>Event <span className="font-mono">#{sim.target_seq}</span> changed from {rand(sim.original_amount)} to <span className="text-rose">{rand(sim.tampered_amount)}</span>.</p>
             <div className="flex flex-wrap items-center gap-2"><span className="text-sage">Before the edit</span><Badge status="valid" label="Chain verified" /></div>
             <div className="flex flex-wrap items-center gap-2"><span className="text-sage">After the edit</span><Badge status="failed" label="Tampering detected" /></div>
-            <p className="text-[#e6a493]" data-testid="tamper-message">{sim.after_edit.failures[0]?.message}</p>
+            <p className="text-rose" data-testid="tamper-message">{sim.after_edit.failures[0]?.message}</p>
             <div className="flex flex-wrap items-center gap-2"><span className="text-sage">Edit plus a recomputed hash</span><Badge status="failed" label="Tampering detected" /></div>
-            <p className="text-[#e6a493]">{sim.after_edit_and_rehash.failures[0]?.message}</p>
+            <p className="text-rose">{sim.after_edit_and_rehash.failures[0]?.message}</p>
             <p className="text-xs text-sage">{sim.note}</p>
           </div>
         )}

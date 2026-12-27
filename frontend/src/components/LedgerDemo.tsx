@@ -60,7 +60,7 @@ export function LedgerDemo() {
           <p className="font-serif text-xl">Try to change the record</p>
           <p className="text-sm text-sage">Four illustrative contributions, hashed with SHA-256 in your browser.</p>
         </div>
-        <span data-testid="demo-status" className={`rounded-full border px-3 py-1 text-xs font-medium ${intact ? "border-lime/50 text-lime" : "border-[#d98a7a]/60 text-[#e6a493]"}`}>
+        <span data-testid="demo-status" className={`rounded-full border px-3 py-1 text-xs font-medium ${intact ? "border-lime/50 text-lime" : "border-rose/60 text-rose"}`}>
           {intact ? "Chain intact" : "Tampering detected"}
         </span>
       </div>
@@ -68,14 +68,14 @@ export function LedgerDemo() {
         {stored.map((s, i) => {
           const edited = tampered && s.row.seq === 2;
           return (
-            <li key={s.row.seq} className={`grid gap-1 border-b border-line px-5 py-3 sm:grid-cols-[2.5rem_1fr_auto] sm:items-center ${check[i] ? "" : "bg-[#d98a7a]/10"}`}>
+            <li key={s.row.seq} className={`grid gap-1 border-b border-line px-5 py-3 sm:grid-cols-[2.5rem_1fr_auto] sm:items-center ${check[i] ? "" : "bg-rose/10"}`}>
               <span className="font-mono text-xs text-sage">#{s.row.seq}</span>
               <div>
-                <p className="text-sm">{s.row.member} paid <span className={edited ? "text-[#e6a493] line-through" : ""}>{rand(s.row.amount)}</span>
-                  {edited && <span className="ml-2 text-[#e6a493]">{rand("5000")}</span>} on {s.row.date}</p>
+                <p className="text-sm">{s.row.member} paid <span className={edited ? "text-rose line-through" : ""}>{rand(s.row.amount)}</span>
+                  {edited && <span className="ml-2 text-rose">{rand("5000")}</span>} on {s.row.date}</p>
                 <p className="hash break-all">{s.hash.slice(0, 24)}… links to {s.prev.slice(0, 10)}…</p>
               </div>
-              <span className={`text-xs ${check[i] ? "text-lime" : "text-[#e6a493]"}`}>{check[i] ? "Verified" : edited ? "Hash mismatch" : "Chain broken upstream"}</span>
+              <span className={`text-xs ${check[i] ? "text-lime" : "text-rose"}`}>{check[i] ? "Verified" : edited ? "Hash mismatch" : "Chain broken upstream"}</span>
             </li>
           );
         })}

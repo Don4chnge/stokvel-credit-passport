@@ -10,5 +10,5 @@ const NAV = [
 const allow = (u: User) => u.role === "member";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <PortalShell title="Member portal" nav={NAV} allow={allow}>{children}</PortalShell>;
+  return <PortalShell title="Member portal" nav={NAV} allow={allow} live>{children}</PortalShell>;
 }

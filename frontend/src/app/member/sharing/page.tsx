@@ -56,7 +56,7 @@ export default function Sharing() {
             <div className="space-y-3">
               {SCOPES.map(([key, name, hint]) => (
                 <label key={key} className="flex items-start gap-3">
-                  <input type="checkbox" name={`scope_${key}`} className="mt-1 h-4 w-4 accent-[#C6E66B]" />
+                  <input type="checkbox" name={`scope_${key}`} className="mt-1 h-4 w-4 accent-lime" />
                   <span><span className="block text-sm">{name}</span><span className="block text-xs text-sage">{hint}</span></span>
                 </label>
               ))}

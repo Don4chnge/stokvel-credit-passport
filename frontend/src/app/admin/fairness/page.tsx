@@ -5,7 +5,7 @@ import { api, ApiError } from "@/lib/api";
 import { dayTime, titleCase } from "@/lib/format";
 import { Notice, PageHeader, SyntheticTag } from "@/components/ui";
 
-const SERIES = ["#C6E66B", "#B78A62", "#A8B8AE", "#7FA6A0", "#E6A493", "#F4F1E8"];
+const SERIES = ["#A84708", "#1F5AA0", "#1C6842", "#B02C58", "#74441F", "#3C454D"];
 
 function distribution(groups: any[]) {
   const shown = groups.filter((g) => g.group !== "Not recorded");
@@ -66,11 +66,11 @@ export default function Fairness() {
                 <div className="panel h-72 p-4" role="img" aria-label={`Index distribution by ${a.attribute.replace("_", " ")}, share of each group per index band`}>
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={distribution(a.groups)} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                      <CartesianGrid stroke="#2B3D36" vertical={false} />
-                      <XAxis dataKey="bin" tick={{ fill: "#A8B8AE", fontSize: 11 }} tickLine={false} axisLine={{ stroke: "#2B3D36" }} />
-                      <YAxis tick={{ fill: "#A8B8AE", fontSize: 11 }} tickLine={false} axisLine={false} width={40} unit="%" />
-                      <Tooltip cursor={{ fill: "rgba(198,230,107,0.06)" }} contentStyle={{ background: "#101B19", border: "1px solid #2B3D36", borderRadius: 6, fontSize: 12 }} formatter={(v: any) => `${v}% of group`} />
-                      <Legend wrapperStyle={{ fontSize: 12, color: "#A8B8AE" }} />
+                      <CartesianGrid stroke="rgb(var(--line))" vertical={false} />
+                      <XAxis dataKey="bin" tick={{ fill: "rgb(var(--sage))", fontSize: 11 }} tickLine={false} axisLine={{ stroke: "rgb(var(--line))" }} />
+                      <YAxis tick={{ fill: "rgb(var(--sage))", fontSize: 11 }} tickLine={false} axisLine={false} width={40} unit="%" />
+                      <Tooltip cursor={{ fill: "rgb(var(--lime) / 0.08)" }} contentStyle={{ background: "rgb(var(--pine))", border: "1px solid rgb(var(--line))", borderRadius: 6, fontSize: 12 }} formatter={(v: any) => `${v}% of group`} />
+                      <Legend wrapperStyle={{ fontSize: 12, color: "rgb(var(--sage))" }} />
                       {a.groups.filter((g: any) => g.group !== "Not recorded").map((g: any, i: number) => <Bar isAnimationActive={false} key={g.group} dataKey={g.group} fill={SERIES[i % SERIES.length]} radius={[2, 2, 0, 0]} />)}
                     </BarChart>
                   </ResponsiveContainer>

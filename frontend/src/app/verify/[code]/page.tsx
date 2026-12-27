@@ -28,7 +28,7 @@ export default function Verify({ params }: { params: Promise<{ code: string }> }
         </div>
       ) : (
         <div className="panel mt-8 p-6" data-testid="verify-result">
-          <p className="font-serif text-2xl text-[#e6a493]">No match</p>
+          <p className="font-serif text-2xl text-rose">No match</p>
           <p className="mt-2 text-sm text-sage">No Passport report matches this code. Check the code or ask the holder for a new Passport.</p>
         </div>
       )}

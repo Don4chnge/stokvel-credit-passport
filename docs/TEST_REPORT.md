@@ -1,19 +1,20 @@
 # Test report
 
-Last full run: 10 November 2026, in the build environment (Linux, Python 3.13, Node.js 22, Chromium via
-Playwright 1.63, PostgreSQL 16).
+Last full run on SQLite: 27 December 2026, on Windows with Microsoft Edge through Playwright. The rows marked
+PostgreSQL were last run by hand on 10 November 2026; GitHub Actions runs the backend tests on PostgreSQL for
+every pull request, so check the pull request for the current result.
 
 | Suite | Command | Result |
 | --- | --- | --- |
-| Backend on SQLite | `cd backend && pytest -q` | 187 passed |
-| Backend on PostgreSQL 16 | `TEST_DATABASE_URL=postgresql://... pytest -q` | 169 passed |
+| Backend on SQLite | `cd backend && pytest -q` | 201 passed |
+| Backend on PostgreSQL 16 | `TEST_DATABASE_URL=postgresql://... pytest -q` | 169 passed on 10 November 2026, before later tests were added |
 | Migrations | `alembic upgrade head` on PostgreSQL, downgrade to 0001 and upgrade again | Applied both ways |
 | Frontend types | `npm run lint` | No errors |
-| Frontend unit tests | `npm test` | 24 passed |
-| Frontend production build | `npm run build` | 25 routes built |
-| End to end, desktop | `npm run e2e` | 70 passed |
+| Frontend unit tests | `npm test` | 39 passed |
+| Frontend production build | `npm run build` | Built |
+| End to end, desktop | `npm run e2e` | 75 passed |
 | Ledger database rule | UPDATE, DELETE and TRUNCATE on `ledger_events` after migration 0003, PostgreSQL 16 | All three rejected |
-| Dependency advisories | `npm audit`, `pip-audit -r requirements.txt` | No known vulnerabilities |
+| Dependency advisories | `npm audit`, `pip-audit -r requirements.txt` | One open: CVE-2026-137940 in Pillow, which arrives through reportlab and has no fixed release yet. The app opens no image files |
 | Security checklist, 20 points | `backend/tests/test_hardening.py`, `e2e/06-security.spec.ts`, see SECURITY_CHECKLIST.md | Included in the counts above |
 | End to end, mobile (Pixel 7) | `npm run e2e` | 3 passed |
 
@@ -36,6 +37,8 @@ dependency advisory checks. See `.github/workflows/ci.yml`.
 | Synthetic data: size, consistency, behaviour mix, demo accounts | backend/tests/test_fairness_and_seed.py |
 | Navigation, forms, empty states, error states | e2e/01-public.spec.ts, e2e/02-auth.spec.ts |
 | Member, treasurer, administrator, lender and platform journeys | e2e/03, e2e/04 |
+| Notes and coins change by themselves and can be stopped; every colour keeps readable contrast | frontend/src/__tests__/money.test.tsx, e2e/07-interface.spec.ts |
+| Twelve kinds of stokvel | backend/tests/test_group_kinds.py, e2e/07-interface.spec.ts |
 | Mobile layout, no sideways scrolling | e2e/responsive.spec.ts |
 | Analytics privacy rules | frontend/src/__tests__/analytics.test.ts |
 | The 20-point launch checklist, WCAG 2.1 AA scans, keyboard use | e2e/05-compliance.spec.ts, docs/COMPLIANCE.md |
