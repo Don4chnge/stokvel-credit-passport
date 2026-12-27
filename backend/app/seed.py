@@ -18,8 +18,8 @@ from .models import (
     Contribution, ContributionSchedule, LenderAccount, MemberDemographics, MemberProfile, PaymentRequest,
     Stokvel, StokvelMembership, User,
 )
-from .routers.stokvels import build_schedules
 from .security import hash_password, new_passport_id
+from .services import build_schedules
 
 DEMO_PASSWORD = "Passport-Demo-2026"
 DEMO_ACCOUNTS = {

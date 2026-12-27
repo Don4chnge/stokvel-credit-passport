@@ -65,7 +65,7 @@ export default function Overview() {
             <RingLegend />
           </div>
           <div>
-            <p className="text-sm text-sage">Contribution Reliability Index</p>
+            <p className="text-sm text-sage">Contribution Reliability Index <span className="ml-1 rounded-full border border-line px-2 py-0.5 text-xs text-ivory" data-testid="confidence">{s.confidence[0].toUpperCase() + s.confidence.slice(1)} confidence</span></p>
             <div className="mt-2"><Explanation e={s.explanation} /></div>
             <p className="mt-4 text-xs text-sage">Experimental measure. Not a credit bureau score. <Link href="/member/passport" className="text-lime underline underline-offset-4">See the full breakdown</Link></p>
           </div>

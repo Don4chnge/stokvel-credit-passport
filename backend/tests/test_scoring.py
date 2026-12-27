@@ -32,7 +32,8 @@ def test_score_is_within_bounds_and_weights_sum():
         r = calculate(monthly(pattern), AS_OF)
         assert 0 <= r["score"] <= 100
         assert abs(sum(f["weight"] for f in r["factors"].values()) - 1) < 1e-9
-        assert r["score"] == round(sum(f["value"] * f["weight"] for f in r["factors"].values()))
+        raw = round(sum(f["value"] * f["weight"] for f in r["factors"].values()))
+        assert r["uncapped_score"] == raw and r["score"] == min(raw, r["history_cap"])
 
 
 def test_missed_contributions_lower_the_score():
@@ -146,3 +147,33 @@ def test_config_has_no_protected_attributes():
     flat = str(scoring.DEFAULT_CONFIG).lower()
     for p in ("age", "gender", "race", "religion"):
         assert p not in flat.replace("grace", "").replace("average", "")
+
+
+def test_short_perfect_history_cannot_score_like_a_long_one():
+    scores = {n: calculate(monthly("o" * n, start=date(2024, 7, 25)), AS_OF)["score"] for n in (1, 3, 6, 12, 24)}
+    assert scores[3] <= 55 and scores[6] <= 65 and scores[12] <= 80 and scores[24] == 100
+    assert sorted(scores.values()) == list(scores.values())
+    long_with_a_miss = calculate(monthly("o" * 11 + "m" + "o" * 12, start=date(2024, 7, 25)), AS_OF)["score"]
+    assert long_with_a_miss > scores[6]
+
+
+def test_confidence_follows_the_length_of_history():
+    levels = [calculate(monthly("o" * n, start=date(2024, 7, 25)), AS_OF)["confidence"] for n in (3, 5, 6, 23, 24)]
+    assert levels == ["low", "low", "medium", "medium", "high"]
+
+
+def test_weekly_history_is_measured_in_months_not_periods():
+    start = date(2026, 1, 2)
+    obs = [Obligation("w", "weekly", start + timedelta(days=7 * i), start + timedelta(days=7 * i), "paid") for i in range(12)]
+    r = calculate(obs, AS_OF)
+    assert r["history_months"] == 3 and r["score"] <= 55
+
+
+def test_the_limit_is_explained_to_the_member():
+    r = calculate(monthly("ooo"), AS_OF)
+    assert any("limited to 55" in n for n in r["explanation"]["notes"])
+
+
+def test_older_model_versions_stay_reproducible():
+    old = {k: v for k, v in scoring.DEFAULT_CONFIG.items() if k not in ("history_caps", "confidence_months")}
+    assert calculate(monthly("ooo"), AS_OF, old, "cri-1.0.0")["score"] == 87

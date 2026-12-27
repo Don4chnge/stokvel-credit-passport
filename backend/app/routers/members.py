@@ -35,14 +35,15 @@ def my_contributions(user: User = Depends(require_member), db: Session = Depends
 def my_memberships(user: User = Depends(require_member), db: Session = Depends(get_db)):
     """Memberships with the periods the member is able to pay now."""
     today = utcnow().date()
-    out = []
-    for m in db.execute(select(StokvelMembership).where(StokvelMembership.user_id == user.id)).scalars():
+    out, added = [], 0
+    for m in db.execute(select(StokvelMembership).where(StokvelMembership.user_id == user.id)).scalars().all():
         s = m.stokvel
         item = {"membership_id": str(m.id), "stokvel_id": str(s.id), "stokvel_name": s.name, "role": m.role,
                 "status": m.status, "frequency": s.frequency,
                 "contribution_amount": services.money(s.contribution_amount),
                 "joined_on": m.joined_on.isoformat() if m.joined_on else None, "payable": []}
         if m.status == "active" and m.joined_on:
+            added = services.ensure_schedules(db, s, today) or added
             schedules = db.execute(select(ContributionSchedule).where(
                 ContributionSchedule.stokvel_id == s.id, ContributionSchedule.due_date >= m.joined_on)
                 .order_by(ContributionSchedule.due_date)).scalars().all()
@@ -62,6 +63,8 @@ def my_memberships(user: User = Depends(require_member), db: Session = Depends(g
                                         "overdue": sch.due_date < today})
             item["payable"] = item["payable"][-4:]
         out.append(item)
+    if added:
+        db.commit()
     return out
 
 

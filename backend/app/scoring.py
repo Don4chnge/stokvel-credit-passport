@@ -12,7 +12,7 @@ import json
 from dataclasses import asdict, dataclass
 from datetime import date
 
-MODEL_VERSION = "cri-1.0.0"
+MODEL_VERSION = "cri-1.1.0"
 
 DEFAULT_CONFIG: dict = {
     "weights": {
@@ -29,6 +29,10 @@ DEFAULT_CONFIG: dict = {
     "participation_cap_months": 24,  # full marks for participation at this length
     "missed_penalty_multiplier": 3,  # missing one third of contributions takes this factor to zero
     "min_periods": 3,                # fewer due periods than this makes the score provisional
+    # A short history says little, however perfect it is. The index cannot pass the cap for its length.
+    # [months of history, highest index]. Straight lines join the points.
+    "history_caps": [[0, 45], [3, 55], [6, 65], [12, 80], [24, 100]],
+    "confidence_months": {"medium": 6, "high": 24},
     "neutral_recovery": 50,          # used when a miss has had no later period to recover in
 }
 
@@ -104,6 +108,23 @@ def _months_between(a: date, b: date) -> int:
     return max(0, (b.year - a.year) * 12 + (b.month - a.month) + (1 if b.day >= a.day else 0))
 
 
+def history_cap(months: int, cfg: dict) -> int:
+    """Highest index allowed for a history of this length. Model versions without caps are not limited."""
+    points = cfg.get("history_caps")
+    if not points:
+        return 100
+    for (m0, c0), (m1, c1) in zip(points, points[1:]):
+        if months <= m1:
+            return int(c0 + (c1 - c0) * max(0, months - m0) / (m1 - m0))
+    return int(points[-1][1])
+
+
+def confidence(months: int, cfg: dict) -> str:
+    """How much history stands behind the index: low, medium or high."""
+    levels = cfg.get("confidence_months") or DEFAULT_CONFIG["confidence_months"]
+    return "high" if months >= levels["high"] else "medium" if months >= levels["medium"] else "low"
+
+
 def calculate(obligations: list[Obligation], as_of: date, config: dict | None = None,
               model_version: str = MODEL_VERSION) -> dict:
     cfg = validate_config(config or DEFAULT_CONFIG)
@@ -128,7 +149,8 @@ def calculate(obligations: list[Obligation], as_of: date, config: dict | None = 
                    for k, w in cfg["weights"].items()}
         return {
             "model_version": model_version, "score": 0, "provisional": True, "factors": factors,
-            "counts": counts, "participation_months": 0, "longest_streak": 0, "current_streak": 0,
+            "counts": counts, "participation_months": 0, "history_months": 0, "confidence": "low",
+            "history_cap": history_cap(0, cfg), "uncapped_score": 0, "longest_streak": 0, "current_streak": 0,
             "recovered_misses": 0, "stokvel_count": len({o.stokvel_key for o in obs}), "timeline": timeline,
             "explanation": {
                 "headline": "There is no verified contribution history yet.",
@@ -192,7 +214,13 @@ def calculate(obligations: list[Obligation], as_of: date, config: dict | None = 
         for k, w in cfg["weights"].items()
     }
     score = int(round(sum(values[k] * w for k, w in cfg["weights"].items())))
-    score = max(0, min(100, score))
+    uncapped = max(0, min(100, score))
+    # Calendar months covered by due periods, first and last included
+    first_due, last_due = resolved[0][0].due_date, resolved[-1][0].due_date
+    history = (last_due.year - first_due.year) * 12 + last_due.month - first_due.month + 1
+    cap = history_cap(history, cfg)
+    score = min(uncapped, cap)
+    level = confidence(history, cfg)
     provisional = due < cfg["min_periods"]
 
     # ---------------- plain-language explanation
@@ -225,11 +253,14 @@ def calculate(obligations: list[Obligation], as_of: date, config: dict | None = 
         improvements.append(f"Participation counts up to {cfg['participation_cap_months']} months. Your index grows as your verified history grows.")
     if provisional:
         notes.append(f"Provisional index. Fewer than {cfg['min_periods']} contribution periods are on record.")
+    if score < uncapped:
+        notes.append(f"Your record covers {plural(history, 'month')}, so the index is limited to {cap} for now. The limit rises as your history grows.")
     notes.append("A missed contribution lowers the index for a time. Recovery restores part of the index.")
 
     return {
         "model_version": model_version, "score": score, "provisional": provisional, "factors": factors,
-        "counts": counts, "participation_months": months, "longest_streak": longest, "current_streak": current,
+        "counts": counts, "participation_months": months, "history_months": history, "confidence": level,
+        "history_cap": cap, "uncapped_score": uncapped, "longest_streak": longest, "current_streak": current,
         "recovered_misses": recovered, "stokvel_count": len(by_stokvel), "timeline": timeline,
         "explanation": {
             "headline": f"Your reliability index is {score} out of 100.",

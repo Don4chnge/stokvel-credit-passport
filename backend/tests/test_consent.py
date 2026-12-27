@@ -27,7 +27,7 @@ def test_passport_is_generated_with_disclaimer_and_provenance(world):
     assert p["passport_id"].startswith("SCP-") and p["member_name"] == "Alice Member"
     assert "not a credit bureau score" in p["disclaimer"] and "does not guarantee credit approval" in p["disclaimer"]
     assert len(p["provenance"]["ledger_head_hash"]) == 64 and p["totals"]["verified_count"] == 1
-    assert p["history"][0]["ledger_hash"] and p["index"]["model_version"] == "cri-1.0.0"
+    assert p["history"][0]["ledger_hash"] and p["index"]["model_version"] == "cri-1.1.0"
     assert alice.get("/api/v1/members/me/passport").json()["id"] == p["id"]
 
 

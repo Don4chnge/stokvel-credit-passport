@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { track } from "@/lib/analytics";
-import { day, METHOD_LABEL, rand } from "@/lib/format";
+import { day, METHOD_LABEL, rand, todayInput } from "@/lib/format";
 import { useAuth } from "@/lib/auth";
 import { useGroup } from "@/lib/group";
 import { Badge, Empty, Hash, Loading, Modal, Notice, PageHeader } from "@/components/ui";
@@ -27,10 +27,10 @@ export default function GroupContributions() {
   }, [group]);
   useEffect(() => { setQueue(null); load().catch((e) => setError(e.message)); }, [load]);
 
-  async function verify(c: any) {
+  async function verify(c: any, paidOn?: string) {
     setError(""); setNotice("");
     try {
-      await api(`/contributions/${c.id}/verify`, { method: "POST" });
+      await api(`/contributions/${c.id}/verify`, { method: "POST", body: { paid_on: paidOn || null } });
       void track("contribution_verified", { method: "manually_verified" });
       setNotice(`Verified ${rand(c.amount)} from ${c.member_name}. The record is sealed on the ledger.`);
       await Promise.all([load(), reload()]);
@@ -68,10 +68,12 @@ export default function GroupContributions() {
                 </div>
                 {canVerify ? (
                   c.member_id === user?.id ? <p className="max-w-[14rem] text-xs text-sage">Your own contribution. Another treasurer or the owner must verify it.</p> : (
-                    <div className="flex flex-wrap gap-2">
-                      <button className="btn-primary" onClick={() => verify(c)}>Verify payment</button>
-                      <button className="btn-danger" onClick={() => { setError(""); setAction({ kind: "reject", c }); }}>Reject</button>
-                    </div>)
+                    <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); void verify(c, String(new FormData(e.currentTarget).get("paid_on") || "")); }}>
+                      {c.channel === "self_reported" && <div><label className="label" htmlFor={`paid-${c.id}`}>Date paid</label>
+                        <input id={`paid-${c.id}`} name="paid_on" type="date" required defaultValue={c.paid_at?.slice(0, 10)} max={todayInput()} className="field" /></div>}
+                      <button className="btn-primary">Verify payment</button>
+                      <button type="button" className="btn-danger" onClick={() => { setError(""); setAction({ kind: "reject", c }); }}>Reject</button>
+                    </form>)
                 ) : <p className="text-xs text-sage">Treasurers and owners verify payments.</p>}
               </li>
             ))}

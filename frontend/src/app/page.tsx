@@ -11,7 +11,7 @@ const SAMPLE_TIMELINE = ["on_time", "on_time", "on_time", "on_time", "missed", "
 const SAMPLE = {
   member_name: "Nomvula Dlamini", passport_id: "SCP-7K4M-X2PD", verification_code: "PV3F9A21C07B", is_synthetic: true,
   last_verified_at: "2026-10-25T09:00:00Z", generated_at: "2026-11-02T09:00:00Z",
-  index: { score: 84, provisional: false, model_version: "cri-1.0.0", timeline: SAMPLE_TIMELINE },
+  index: { score: 84, provisional: false, confidence: "medium", model_version: "cri-1.1.0", timeline: SAMPLE_TIMELINE },
   totals: { total_verified: "5500.00", verified_count: 11, on_time_percentage: 83.3, participation_months: 12 },
 };
 

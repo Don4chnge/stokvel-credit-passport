@@ -11,6 +11,12 @@ export const randShort = (v: string | number | null | undefined) => `R ${group(S
 export const day = (iso?: string | null) =>
   iso ? new Date(iso).toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" }) : "None";
 
+/** Today on this device as YYYY-MM-DD, for date inputs. */
+export const todayInput = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
 export const dayTime = (iso?: string | null) =>
   iso ? new Date(iso).toLocaleString("en-ZA", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "None";
 

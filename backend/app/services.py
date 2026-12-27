@@ -37,6 +37,9 @@ def ensure_reference_data(db: Session) -> None:
         if not db.get(StokvelRole, r["name"]):
             db.add(StokvelRole(**r))
     if not db.execute(select(ScoreModel).where(ScoreModel.version == scoring.MODEL_VERSION)).scalar_one_or_none():
+        # One active model at a time. Older versions stay on record so past snapshots remain reproducible.
+        for old in db.execute(select(ScoreModel).where(ScoreModel.is_active.is_(True))).scalars():
+            old.is_active = False
         db.add(ScoreModel(version=scoring.MODEL_VERSION, name="Contribution Reliability Index, rule-based",
                           config=scoring.DEFAULT_CONFIG, is_active=True))
     db.commit()
@@ -238,6 +241,69 @@ def handle_provider_event(db: Session, event: ProviderEvent) -> dict:
     return {"status": "processed", "payment_status": req.status, "contribution_status": c.status}
 
 
+# ------------------------------------------------------------------ schedules
+UPCOMING_PERIODS = {"monthly": 3, "weekly": 6}
+
+
+def next_month(d: date) -> date:
+    y, m = (d.year + 1, 1) if d.month == 12 else (d.year, d.month + 1)
+    return date(y, m, min(d.day, 28))
+
+
+def _next_due(stokvel: Stokvel, d: date) -> date:
+    return next_month(d) if stokvel.frequency == "monthly" else d + timedelta(days=7)
+
+
+def build_schedules(stokvel: Stokvel, start: date, count: int) -> list[ContributionSchedule]:
+    out, d = [], start
+    for _ in range(count):
+        label = d.strftime("%b %Y") if stokvel.frequency == "monthly" else f"{d.isocalendar().year}-W{d.isocalendar().week:02d}"
+        out.append(ContributionSchedule(stokvel_id=stokvel.id, period_label=label, due_date=d,
+                                        amount=stokvel.contribution_amount))
+        d = _next_due(stokvel, d)
+    return out
+
+
+def ensure_schedules(db: Session, stokvel: Stokvel, today: date | None = None) -> int:
+    """Keep a few periods ahead so a group never runs out. Returns how many were added.
+
+    Periods that passed while none were on offer are not created: nobody was able to pay them,
+    so they must not count as missed.
+    """
+    today = today or utcnow().date()
+    due = db.execute(select(ContributionSchedule.due_date).where(
+        ContributionSchedule.stokvel_id == stokvel.id)).scalars().all()
+    if not due:
+        return 0
+    short = UPCOMING_PERIODS[stokvel.frequency] - sum(1 for d in due if d >= today)
+    if short <= 0:
+        return 0
+    start = _next_due(stokvel, max(due))
+    while start < today:
+        start = _next_due(stokvel, start)
+    try:
+        with db.begin_nested():
+            db.add_all(build_schedules(stokvel, start, short))
+    except IntegrityError:  # another request added the same periods first
+        return 0
+    return short
+
+
+# ------------------------------------------------------------------ payment dates
+SAST = timezone(timedelta(hours=2))
+EARLIEST_BEFORE_DUE = timedelta(days=62)
+
+
+def paid_on_to_datetime(paid_on: date, due_date: date, now: datetime | None = None) -> datetime:
+    """Check a stated payment date and store it as midday UTC, so the calendar date survives time zones."""
+    now = now or utcnow()
+    if paid_on > now.astimezone(SAST).date():
+        raise HTTPException(422, "The date paid cannot be in the future.")
+    if paid_on < due_date - EARLIEST_BEFORE_DUE:
+        raise HTTPException(422, "The date paid is too long before this period was due.")
+    return min(datetime(paid_on.year, paid_on.month, paid_on.day, 12, tzinfo=timezone.utc), now)
+
+
 # ------------------------------------------------------------------ scoring
 def active_model(db: Session) -> ScoreModel:
     m = db.execute(select(ScoreModel).where(ScoreModel.is_active.is_(True))).scalars().first()
@@ -374,6 +440,7 @@ def generate_passport(db: Session, user: User) -> PassportReport:
         "member_name": user.full_name, "passport_id": profile.passport_id,
         "is_synthetic": user.is_synthetic,
         "index": {"score": score["score"], "provisional": score["provisional"],
+                  "confidence": score["confidence"], "history_months": score["history_months"],
                   "model_version": score["model_version"], "factors": score["factors"],
                   "timeline": score["timeline"]},
         "explanation": score["explanation"],
