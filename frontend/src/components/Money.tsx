@@ -80,7 +80,7 @@ function WideArt({ s, place }: { s: Scene; place: string }) {
           )}
         </div>
       </div>
-      {!s.coin && <div className="absolute inset-y-0 right-0.5 w-[7px] opacity-85 lg:right-6 lg:w-2.5" style={{ background: "repeating-linear-gradient(180deg, #F7F9FA 0 9px, #9AA3AA 13px, #E3E7EA 17px, rgba(255,255,255,0) 18px 26px)" }} />}
+      {!s.coin && <div data-testid="note-thread" className="absolute inset-y-0 right-0.5 w-[7px] opacity-85 xl:right-6 xl:w-2.5" style={{ background: "repeating-linear-gradient(180deg, #F7F9FA 0 9px, #9AA3AA 13px, #E3E7EA 17px, rgba(255,255,255,0) 18px 26px)" }} />}
     </>
   );
 }

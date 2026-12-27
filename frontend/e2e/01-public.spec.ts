@@ -29,6 +29,18 @@ test.describe("public website", () => {
     await expect(page.getByRole("button", { name: "Let the notes move" })).toBeVisible();
   });
 
+  test("the silver thread never runs over the buttons at the top", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    for (const width of [360, 768, 1024, 1200, 1279, 1280, 1366, 1920]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/");
+      const nav = page.getByRole("navigation", { name: "Main" });
+      const button = width < 1280 ? nav.getByRole("button", { name: "Menu" }) : nav.getByRole("link", { name: "Get Started" });
+      const [b, t] = [await button.boundingBox(), await page.getByTestId("note-thread").boundingBox()];
+      expect(b!.x + b!.width, `${width}px wide`).toBeLessThan(t!.x);
+    }
+  });
+
   test("every navigation link reaches its section", async ({ page }) => {
     await page.goto("/");
     const nav = page.getByRole("navigation", { name: "Main" });
