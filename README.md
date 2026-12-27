@@ -9,7 +9,7 @@
 
 <a href="https://github.com/Don4chnge/stokvel-credit-passport/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/Don4chnge/stokvel-credit-passport/actions/workflows/ci.yml/badge.svg"></a>
 <img alt="Hosted on Netlify, Render and Neon" src="https://img.shields.io/badge/hosted%20on-Netlify%20%2B%20Render%20%2B%20Neon-1C2B26">
-<img alt="334 automated tests" src="https://img.shields.io/badge/tests-334%20automated-1C2B26">
+<img alt="335 automated tests" src="https://img.shields.io/badge/tests-335%20automated-1C2B26">
 <img alt="Security checklist 20 of 20" src="https://img.shields.io/badge/security%20checklist-20%20of%2020-1C2B26">
 <img alt="Payments in test mode" src="https://img.shields.io/badge/payments-TEST%20MODE-B78A62">
 <img alt="Demo data is 100 percent synthetic" src="https://img.shields.io/badge/demo%20data-100%25%20synthetic-B78A62">

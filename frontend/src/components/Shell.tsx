@@ -28,10 +28,10 @@ export function SiteNav({ over = false }: { over?: boolean }) {
   ];
   return (
     <header className={`sticky top-0 z-40 transition-all duration-300 ${scrolled ? "px-3 pt-2" : "px-0 pt-0"}`}>
-      <nav style={over && !scrolled ? inkVars(scene) : undefined} className={`mx-auto flex max-w-page items-center justify-between gap-6 px-5 transition-all duration-300 ${scrolled
+      <nav style={over && !scrolled ? inkVars(scene) : undefined} className={`mx-auto flex max-w-page items-center justify-between gap-3 px-5 sm:gap-6 transition-all duration-300 ${scrolled
           ? "rounded-2xl border border-line bg-pine/95 py-2.5 shadow-[0_14px_34px_-22px_rgba(20,16,12,0.6)] backdrop-blur"
           : "border-b border-transparent bg-transparent py-3.5"}`} aria-label="Main">
-        <Link href="/" className="flex items-center gap-2.5 whitespace-nowrap font-serif text-lg text-ivory"><Logo /> Stokvel Credit Passport</Link>
+        <Link href="/" className="flex items-center gap-2.5 font-serif text-base leading-tight text-ivory sm:whitespace-nowrap sm:text-lg"><Logo /> Stokvel Credit Passport</Link>
         <div className="hidden items-center gap-0.5 whitespace-nowrap text-sm text-sage xl:flex">
           {links.slice(1).map((l) => <Link key={l.href} href={l.href} className="rounded-full px-3 py-1.5 hover:text-ivory hover:underline hover:underline-offset-4">{l.label}</Link>)}
         </div>
@@ -40,7 +40,7 @@ export function SiteNav({ over = false }: { over?: boolean }) {
             ? <Link href={homeFor(user)} className="btn-primary">Open dashboard</Link>
             : <><Link href="/signin" className="btn-quiet">Sign In</Link><Link href="/register" className="btn-primary">Get Started</Link></>}
         </div>
-        <button type="button" className="btn-quiet xl:hidden" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(!open)}>Menu</button>
+        <button type="button" className="btn-quiet flex-none xl:hidden" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(!open)}>Menu</button>
       </nav>
       {open && (
         <div id="mobile-menu" className="mx-3 mt-2 rounded-2xl border border-line bg-pine px-5 py-4 shadow-xl xl:hidden">
