@@ -10,24 +10,23 @@ test.describe("public website", () => {
     await expect(page.getByRole("link", { name: "Explore Your Passport" })).toHaveAttribute("href", "/register");
   });
 
-  test("hero skyline changes city by itself, with no city picker", async ({ page }) => {
+  test("the notes, colours and history line change by themselves, with no picker", async ({ page }) => {
     await page.goto("/");
-    const scenes = page.getByTestId("city-scenes");
-    await expect(scenes).toHaveAttribute("data-city", "cpt");
-    await expect(scenes.getByTestId("city-caption")).toContainText("Cape Town, Western Cape");
-    // no control lets a visitor choose a city
-    for (const name of ["Cape Town", "Gqeberha", "Kimberley", "Bloemfontein", "Durban", "Rustenburg", "Polokwane", "Mbombela", "Johannesburg", "Pretoria"])
-      await expect(scenes.getByRole("button", { name })).toHaveCount(0);
-    // it moves on without any input
-    await expect(scenes).toHaveAttribute("data-city", "gq", { timeout: 12_000 });
-    await expect(scenes.getByTestId("city-caption")).toContainText("Gqeberha, Eastern Cape");
-    await expect(scenes).toHaveAttribute("data-city", "kim", { timeout: 12_000 });
-    // the pause control stops it, for people who need stillness
-    await scenes.getByRole("button", { name: "Pause the skyline animation" }).click();
+    const theme = page.getByTestId("money-theme"), panel = page.getByTestId("note-panel");
+    await expect(theme).toHaveAttribute("data-note", "R10");
+    const colour = () => theme.evaluate((el) => getComputedStyle(el).getPropertyValue("--lime"));
+    const [line, before] = [await page.getByTestId("history-line").textContent(), await colour()];
+    await expect(theme).toHaveAttribute("data-note", "R20", { timeout: 12_000 });
+    await expect(page.getByTestId("history-line")).not.toHaveText(line!);
+    expect(await colour()).not.toBe(before);
+    await expect(panel.getByRole("button")).toHaveCount(0);
+    // the footer link stops it, for people who need stillness, and the choice carries over to sign-in
+    await page.getByRole("contentinfo").getByRole("button", { name: "Keep the notes still" }).click();
+    const now = await theme.getAttribute("data-note");
     await page.waitForTimeout(8_000);
-    await expect(scenes).toHaveAttribute("data-city", "kim");
-    await scenes.getByRole("button", { name: "Play the skyline animation" }).click();
-    await expect(scenes).toHaveAttribute("data-city", "bfn", { timeout: 12_000 });
+    await expect(theme).toHaveAttribute("data-note", now!);
+    await page.goto("/signin");
+    await expect(page.getByRole("button", { name: "Let the notes move" })).toBeVisible();
   });
 
   test("every navigation link reaches its section", async ({ page }) => {

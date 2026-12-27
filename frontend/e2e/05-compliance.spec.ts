@@ -163,10 +163,10 @@ test.describe("consent, data and honest design", () => {
 
 test.describe("accessibility", () => {
   test("13 and 14. public pages pass automated WCAG 2.1 AA checks (alt text, contrast, labels)", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" }); // notes stay still, see the comment below
     for (const path of ["/", "/signin", "/register", "/privacy", "/terms", "/refunds", "/cookies", "/legal"]) {
       await page.goto(path);
       await page.waitForLoadState("networkidle");
-      if (path === "/") await page.getByRole("button", { name: "Pause the skyline animation" }).click();
       expect(await axe(page), path).toEqual([]);
     }
   });
@@ -215,8 +215,6 @@ test.describe("accessibility", () => {
     await signIn(page, DEMO.member, /\/member$/);
     await expect(page.getByRole("img", { name: /^Reliability index \d+ out of 100\./ })).toBeVisible();
     await expect(page.getByRole("img", { name: /^Bar chart of verified contributions for the last 12 months/ })).toBeVisible();
-    await page.goto("/");
-    await expect(page.getByText(/Background artwork: the skyline of/)).toHaveCount(1);
   });
 
   test("15. keyboard: skip link, visible focus, and a sign-in completed without a mouse", async ({ page }) => {

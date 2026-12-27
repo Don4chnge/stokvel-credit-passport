@@ -43,6 +43,14 @@ test.describe("sign in, registration and access control", () => {
     await expect(page.getByText("You do not manage a stokvel")).toBeVisible();
   });
 
+  test("the sign-in and register forms arrive with the page, in one piece", async ({ request }) => {
+    for (const [path, field] of [["/signin", 'name="password"'], ["/register", 'name="confirm_adult"']]) {
+      const html = await (await request.get(path)).text();
+      expect(html, path).toContain(field);
+      expect(html, path).not.toMatch(/<div hidden="" id="S:|<div hidden id="S:/); // a piece streamed in later
+    }
+  });
+
   test("duplicate email is refused", async ({ page }) => {
     await page.goto("/register");
     await page.getByLabel("Full name").fill("Duplicate Person");

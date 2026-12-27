@@ -5,13 +5,16 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { BUSINESS } from "@/lib/business";
 import { homeFor, useAuth, User } from "@/lib/auth";
-import { MoneyTheme, useMoney } from "./Money";
+import { inkVars } from "@/lib/money";
+import { MoneyTheme, StillSwitch, useMoney } from "./Money";
 import { Loading, Logo, SyntheticTag } from "./ui";
 
 export type NavItem = { href: string; label: string };
 
-export function SiteNav() {
+/** `over` prints the bar straight onto the note behind it until the page scrolls. */
+export function SiteNav({ over = false }: { over?: boolean }) {
   const { user } = useAuth();
+  const { scene } = useMoney();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -25,12 +28,12 @@ export function SiteNav() {
   ];
   return (
     <header className={`sticky top-0 z-40 transition-all duration-300 ${scrolled ? "px-3 pt-2" : "px-0 pt-0"}`}>
-      <nav className={`mx-auto flex max-w-page items-center justify-between gap-6 px-5 transition-all duration-300 ${scrolled
-          ? "rounded-2xl border border-line/80 bg-forest/75 py-2.5 shadow-[0_20px_50px_-25px_rgba(0,0,0,0.9)] backdrop-blur-xl"
+      <nav style={over && !scrolled ? inkVars(scene) : undefined} className={`mx-auto flex max-w-page items-center justify-between gap-6 px-5 transition-all duration-300 ${scrolled
+          ? "rounded-2xl border border-line bg-pine/95 py-2.5 shadow-[0_14px_34px_-22px_rgba(20,16,12,0.6)] backdrop-blur"
           : "border-b border-transparent bg-transparent py-3.5"}`} aria-label="Main">
-        <Link href="/" className="flex items-center gap-2.5 whitespace-nowrap font-serif text-lg"><Logo /> Stokvel Credit Passport</Link>
+        <Link href="/" className="flex items-center gap-2.5 whitespace-nowrap font-serif text-lg text-ivory"><Logo /> Stokvel Credit Passport</Link>
         <div className="hidden items-center gap-0.5 whitespace-nowrap text-sm text-sage xl:flex">
-          {links.slice(1).map((l) => <Link key={l.href} href={l.href} className="rounded-full px-3 py-1.5 transition-colors hover:bg-pine hover:text-ivory">{l.label}</Link>)}
+          {links.slice(1).map((l) => <Link key={l.href} href={l.href} className="rounded-full px-3 py-1.5 hover:text-ivory hover:underline hover:underline-offset-4">{l.label}</Link>)}
         </div>
         <div className="hidden items-center gap-3 whitespace-nowrap xl:flex">
           {user
@@ -40,7 +43,7 @@ export function SiteNav() {
         <button type="button" className="btn-quiet xl:hidden" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(!open)}>Menu</button>
       </nav>
       {open && (
-        <div id="mobile-menu" className="mx-3 mt-2 rounded-2xl border border-line bg-forest/95 px-5 py-4 backdrop-blur-xl xl:hidden">
+        <div id="mobile-menu" className="mx-3 mt-2 rounded-2xl border border-line bg-pine px-5 py-4 shadow-xl xl:hidden">
           <div className="flex flex-col gap-3 text-sage">
             {links.map((l) => <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="hover:text-ivory">{l.label}</Link>)}
             <div className="mt-2 flex gap-3">
@@ -62,6 +65,7 @@ export function SiteFooter() {
         <div>
           <div className="flex items-center gap-2.5 font-serif text-lg text-ivory"><Logo /> Stokvel Credit Passport</div>
           <p className="mt-3 max-w-xs">A prototype. Not a registered credit bureau, credit provider or financial services provider.</p>
+          <StillSwitch className="mt-4 text-left" />
         </div>
         <div><p className="mb-3 text-ivory">Product</p><ul className="space-y-2">
           <li><Link href="/#how-it-works" className="hover:text-ivory">How it works</Link></li>
@@ -77,7 +81,7 @@ export function SiteFooter() {
         <div><p className="mb-3 text-ivory">Business details</p><ul className="space-y-2" data-testid="footer-business">
           <li>{BUSINESS.operator}</li><li>{BUSINESS.registration}</li><li>{BUSINESS.address}</li><li>{BUSINESS.email}</li></ul></div>
       </div>
-      <div className="border-t border-line px-5 py-5 text-center text-xs text-sage/70">
+      <div className="border-t border-line px-5 py-5 text-center text-xs text-sage">
         Every figure, name and organisation shown in this prototype is synthetic. Payments run in TEST MODE.
       </div>
     </footer>
@@ -98,12 +102,6 @@ const TABS: { href: string; label: string; icon: keyof typeof ICON }[] = [
   { href: "/member", label: "Home", icon: "home" }, { href: "/member/contributions", label: "Pay", icon: "pay" },
   { href: "/member/passport", label: "Passport", icon: "passport" }, { href: "/stokvel", label: "Group", icon: "group" },
 ];
-
-/** Moving content needs a way to stop it. This lives in the menu, out of the way of the notes. */
-function StillSwitch() {
-  const { paused, setPaused } = useMoney();
-  return <button type="button" className="mt-3 block text-sm text-sage underline-offset-4 hover:text-ivory hover:underline" onClick={() => setPaused(!paused)}>{paused ? "Let the notes move" : "Keep the notes still"}</button>;
-}
 
 /** `live` is the member and treasurer look: notes that change by themselves, and tabs along the bottom on a phone. */
 export function PortalShell({ title, nav, allow, live = false, children }:
@@ -152,7 +150,7 @@ export function PortalShell({ title, nav, allow, live = false, children }:
             <p className="truncate text-ivory" data-testid="current-user">{user.full_name}</p>
             <p className="truncate text-xs text-sage">{user.organisation_name || user.email}</p>
             {user.is_synthetic && <SyntheticTag className="mt-2" />}
-            {live && <StillSwitch />}
+            <StillSwitch className="mt-3 block" />
             <button type="button" className="mt-3 block text-sm text-sage underline-offset-4 hover:text-ivory hover:underline"
               onClick={async () => { await api("/auth/logout", { method: "POST" }).catch(() => {}); window.location.assign("/"); }}>Sign out</button>
           </div>

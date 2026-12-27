@@ -1,13 +1,16 @@
 "use client";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { homeFor, useAuth, User } from "@/lib/auth";
 import { track } from "@/lib/analytics";
-import { Logo, Notice } from "@/components/ui";
+import { AuthFrame } from "@/components/AuthFrame";
+import { Notice } from "@/components/ui";
 
-function Register() {
+// No Suspense here: every page renders per request, and React streams a boundary this large as a second piece,
+// which shows an empty page first and, on a slow connection, two copies of the form.
+export default function Register() {
   const router = useRouter();
   const { setUser } = useAuth();
   const [type, setType] = useState<"member" | "lender">(useSearchParams().get("type") === "lender" ? "lender" : "member");
@@ -36,13 +39,12 @@ function Register() {
   }
 
   return (
-    <main id="main" className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-5 py-12">
-      <Link href="/" className="mb-10 flex items-center gap-2.5 font-serif text-lg"><Logo /> Stokvel Credit Passport</Link>
+    <AuthFrame>
       <h1 className="text-3xl">Create your account</h1>
-      <div className="mt-6 grid grid-cols-2 gap-2 rounded-md border border-line p-1" role="tablist" aria-label="Account type">
+      <div className="mt-6 grid grid-cols-2 gap-1 rounded-xl border border-line bg-pine p-1" role="tablist" aria-label="Account type">
         {(["member", "lender"] as const).map((t) => (
           <button key={t} type="button" role="tab" aria-selected={type === t} onClick={() => setType(t)}
-            className={`rounded px-3 py-2 text-sm ${type === t ? "bg-pine text-ivory" : "text-sage hover:text-ivory"}`}>
+            className={`tint rounded-lg px-3 py-2 text-sm ${type === t ? "bg-lime font-semibold text-forest" : "text-sage hover:text-ivory"}`}>
             {t === "member" ? "Stokvel member" : "Lender"}
           </button>
         ))}
@@ -56,11 +58,11 @@ function Register() {
         <fieldset className="space-y-3 border-t border-line pt-4">
           <legend className="sr-only">Agreements</legend>
           <label className="flex items-start gap-3 text-sm text-sage">
-            <input type="checkbox" name="confirm_adult" required className="mt-1 h-4 w-4 flex-none accent-[#C6E66B]" />
+            <input type="checkbox" name="confirm_adult" required className="mt-1 h-4 w-4 flex-none accent-lime" />
             <span>I am 18 or older.</span>
           </label>
           <label className="flex items-start gap-3 text-sm text-sage">
-            <input type="checkbox" name="accept_terms" required className="mt-1 h-4 w-4 flex-none accent-[#C6E66B]" />
+            <input type="checkbox" name="accept_terms" required className="mt-1 h-4 w-4 flex-none accent-lime" />
             <span>I accept the <Link href="/terms" target="_blank" className="text-lime underline underline-offset-4">terms of service</Link> and have read the <Link href="/privacy" target="_blank" className="text-lime underline underline-offset-4">privacy policy</Link>.</span>
           </label>
         </fieldset>
@@ -69,10 +71,6 @@ function Register() {
       </form>
       <p className="mt-4 text-xs leading-relaxed text-sage">Free to use. This is a prototype, so use test details only.</p>
       <p className="mt-6 text-sm text-sage">Already registered? <Link href="/signin" className="text-lime underline underline-offset-4">Sign in</Link></p>
-    </main>
+    </AuthFrame>
   );
-}
-
-export default function Page() {
-  return <Suspense><Register /></Suspense>;
 }

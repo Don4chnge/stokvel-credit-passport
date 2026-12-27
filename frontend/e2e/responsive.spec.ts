@@ -11,7 +11,7 @@ test.describe("mobile layout", () => {
     await expect(page.locator("#security")).toBeInViewport();
     await expect(page.locator("#mobile-menu")).toHaveCount(0);
     await expectNoHorizontalScroll(page);
-    for (const path of ["/legal", "/privacy", "/terms", "/refunds", "/cookies"]) {
+    for (const path of ["/signin", "/register", "/legal", "/privacy", "/terms", "/refunds", "/cookies"]) {
       await page.goto(path);
       await expectNoHorizontalScroll(page);
     }

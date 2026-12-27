@@ -2,21 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Light paper, dark ink. --forest (page tint) and --lime (main colour) follow the note on show, see lib/money.ts.
+   These are the colours of the R10 note, used by pages that do not change. */
 :root {
-  color-scheme: dark;
-  --forest: 16 27 25; --pine: 28 43 38; --ivory: 244 241 232; --lime: 198 230 107; --copper: 183 138 98; --sage: 168 184 174; --line: 43 61 54; --deep: 11 20 18; --rose: 230 164 147;
-}
-/* Portals: light paper, dark ink. --forest (page tint) and --lime (main colour) are set by the note on show. */
-.money {
   color-scheme: light;
+  --forest: 237 246 240; --lime: 28 104 66;
   --pine: 255 255 255; --deep: 255 255 255; --ivory: 28 23 19; --sage: 84 76 69; --line: 224 214 205; --copper: 135 80 10; --rose: 168 50 31;
 }
 .money, .money .btn, .money .tint { transition: background-color 1.2s ease, color 1.2s ease, border-color 1.2s ease; }
 
 html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
 body {
-  background: #101B19;
-  color: #F4F1E8;
+  background: rgb(var(--forest));
+  color: rgb(var(--ivory));
   font-family: "Instrument Sans Variable", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -28,63 +26,14 @@ h1, h2, h3 { font-family: "Fraunces Variable", Georgia, serif; font-weight: 400;
 
 :focus-visible { outline: 2px solid rgb(var(--lime)); outline-offset: 3px; border-radius: 3px; }
 
-/* Seat ring: the stokvel circle, used as a quiet background detail */
-.seat-field {
-  background-image: radial-gradient(circle at center, rgba(168,184,174,0.16) 1px, transparent 1.6px);
-  background-size: 22px 22px;
-  mask-image: radial-gradient(ellipse at 70% 30%, #000 0%, transparent 68%);
-}
-
-/* ---------- premium surfaces ---------- */
-/* Cursor-tracked glow border, after "Cybernetic Bento Grid" on 21st.dev */
-.spotlight {
-  position: relative; isolation: isolate; overflow: hidden;
-  border-radius: 18px; border: 1px solid rgba(43,61,54,0.9);
-  background: linear-gradient(180deg, rgba(28,43,38,0.72), rgba(11,20,18,0.72));
-  transition: border-color .25s ease, transform .25s ease, box-shadow .25s ease;
-}
-.spotlight::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .3s ease;
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(198,230,107,0.10), transparent 45%);
-}
-.spotlight::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; opacity: 0; transition: opacity .3s ease;
-  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(198,230,107,0.65), transparent 60%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor; mask-composite: exclude;
-}
-.spotlight:hover { transform: translateY(-2px); box-shadow: 0 24px 60px -30px rgba(198,230,107,0.25); }
-.spotlight:hover::before, .spotlight:hover::after { opacity: 1; }
-
-.grid-bg {
-  background-image: linear-gradient(rgba(168,184,174,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(168,184,174,0.06) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 75%);
-}
-.aurora { position: absolute; border-radius: 9999px; filter: blur(90px); pointer-events: none; opacity: .5; }
-.text-shine {
-  background: linear-gradient(100deg, #F4F1E8 10%, #C6E66B 45%, #e3f3b0 55%, #B78A62 90%);
-  background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
-  animation: shine 9s ease-in-out infinite alternate;
-}
-@keyframes shine { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
-.float-a { animation: float 7s ease-in-out infinite; }
-.float-b { animation: float 8.5s ease-in-out -3s infinite; }
-@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-.marquee { animation: marquee 38s linear infinite; }
-@keyframes marquee { to { transform: translateX(-50%); } }
-.marquee-wrap:hover .marquee { animation-play-state: paused; }
-
 @layer components {
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-semibold transition-colors
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors
          disabled:cursor-not-allowed disabled:opacity-50; }
   .btn-primary { @apply btn bg-lime text-forest shadow-[0_10px_26px_-12px_rgb(var(--lime)/0.7)] hover:brightness-110; }
   .btn-quiet { @apply btn border border-line text-ivory hover:border-sage hover:bg-pine; }
   .btn-danger { @apply btn border border-copper/60 text-copper hover:bg-copper/10; }
-  .panel { @apply relative min-w-0 rounded-lg border border-line bg-pine/60; }
-  .money .panel { @apply rounded-2xl bg-pine; }
-  .money .btn, .money .field { @apply rounded-xl; }
-  .field { @apply w-full rounded-md border border-line bg-deep px-3 py-2.5 text-sm text-ivory placeholder:text-sage/50
+  .panel { @apply relative min-w-0 rounded-2xl border border-line bg-pine; }
+  .field { @apply w-full rounded-xl border border-line bg-deep px-3 py-2.5 text-sm text-ivory placeholder:text-sage/50
            focus:border-lime focus:outline-none; }
   .label { @apply mb-1.5 block text-sm text-sage; }
   .hash { @apply whitespace-nowrap font-mono text-xs text-sage; }
@@ -106,37 +55,8 @@ h1, h2, h3 { font-family: "Fraunces Variable", Georgia, serif; font-weight: 400;
 /* The Passport is a solid card in the colour of the note, so everything on it is white. */
 .passport-card { --ivory: 255 255 255; --sage: 255 255 255; --copper: 255 255 255; }
 
-/* ---------- animated skylines ---------- */
-.city-scenes .win { animation: twinkle 8s ease-in-out infinite; }
-.city-scenes .star { animation: star 5s ease-in-out infinite; }
-.city-scenes .beacon { animation: beacon 2.4s steps(1) infinite; }
-.city-scenes .drift-far { animation: drift-a 46s ease-in-out infinite alternate; }
-.city-scenes .drift-mid { animation: drift-b 38s ease-in-out infinite alternate; }
-.city-scenes .drift-near { animation: drift-c 30s ease-in-out infinite alternate; }
-.city-scenes .drive-r { animation: drive-r 22s linear infinite; }
-.city-scenes .drive-l { animation: drive-l 26s linear infinite; }
-.city-scenes .wheel { transform-box: fill-box; transform-origin: center; animation: spin 80s linear infinite; }
-.city-scenes .wheel.fast { animation-duration: 7s; }
-.city-scenes .cloth { animation: cloth 24s ease-in-out infinite alternate; }
-.city-scenes .ripple { animation: ripple 5s ease-in-out infinite; }
-.city-scenes .petal { animation: petal 12s linear infinite; }
-.city-scenes.is-paused * { animation-play-state: paused !important; }
-
-@keyframes twinkle { 0%, 42%, 58%, 100% { fill-opacity: 1; stroke-opacity: 0.5; } 50% { fill-opacity: 0.08; stroke-opacity: 0.1; } }
-@keyframes star { 0%, 100% { opacity: 0.15; } 50% { opacity: 0.7; } }
-@keyframes beacon { 0%, 100% { opacity: 1; } 55% { opacity: 0.15; } }
-@keyframes drift-a { from { transform: translateX(-10px); } to { transform: translateX(10px); } }
-@keyframes drift-b { from { transform: translateX(14px); } to { transform: translateX(-14px); } }
-@keyframes drift-c { from { transform: translateX(-20px); } to { transform: translateX(20px); } }
-@keyframes drive-r { from { transform: translateX(-80px); } to { transform: translateX(1680px); } }
-@keyframes drive-l { from { transform: translateX(1680px); } to { transform: translateX(-80px); } }
-@keyframes spin { to { transform: rotate(360deg); } }
-@keyframes cloth { from { transform: translate(-46px, 0); } to { transform: translate(60px, 5px); } }
-@keyframes ripple { 0%, 100% { opacity: 0.12; transform: translateX(0); } 50% { opacity: 0.45; transform: translateX(14px); } }
-@keyframes petal { 0% { transform: translate(0, 0); opacity: 0; } 12% { opacity: 0.8; } 100% { transform: translate(-70px, 690px); opacity: 0.5; } }
-
 @media (prefers-reduced-motion: reduce) {
-  .city-scenes *, .shine, .scene-in, .text-shine, .float-a, .float-b, .marquee { animation: none !important; }
+  .shine, .scene-in { animation: none !important; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
