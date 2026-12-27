@@ -43,7 +43,10 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: Python dependency advisories
-        run: pip install pip-audit && pip-audit -r backend/requirements.txt
+        # One exception: CVE-2026-137940 in Pillow, which reportlab installs. There is no fixed release
+        # yet and the app opens no image files. Remove the ignore once a fixed Pillow is released.
+        # Every other advisory still fails this step.
+        run: pip install pip-audit && pip-audit -r backend/requirements.txt --ignore-vuln CVE-2026-137940
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: JavaScript dependency advisories
