@@ -1,13 +1,15 @@
 "use client";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { homeFor, useAuth, User } from "@/lib/auth";
 import { AuthFrame } from "@/components/AuthFrame";
 import { Notice } from "@/components/ui";
 
-function SignIn() {
+// No Suspense here: every page renders per request, and React streams a boundary this large as a second piece,
+// which shows an empty page first and, on a slow connection, two copies of the form.
+export default function SignIn() {
   const router = useRouter();
   const next = useSearchParams().get("next");
   const { setUser } = useAuth();
@@ -41,8 +43,4 @@ function SignIn() {
       <p className="mt-6 text-sm text-sage">New here? <Link href="/register" className="text-lime underline underline-offset-4">Create an account</Link></p>
     </AuthFrame>
   );
-}
-
-export default function Page() {
-  return <Suspense><SignIn /></Suspense>;
 }

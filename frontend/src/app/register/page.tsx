@@ -1,14 +1,16 @@
 "use client";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { homeFor, useAuth, User } from "@/lib/auth";
 import { track } from "@/lib/analytics";
 import { AuthFrame } from "@/components/AuthFrame";
 import { Notice } from "@/components/ui";
 
-function Register() {
+// No Suspense here: every page renders per request, and React streams a boundary this large as a second piece,
+// which shows an empty page first and, on a slow connection, two copies of the form.
+export default function Register() {
   const router = useRouter();
   const { setUser } = useAuth();
   const [type, setType] = useState<"member" | "lender">(useSearchParams().get("type") === "lender" ? "lender" : "member");
@@ -71,8 +73,4 @@ function Register() {
       <p className="mt-6 text-sm text-sage">Already registered? <Link href="/signin" className="text-lime underline underline-offset-4">Sign in</Link></p>
     </AuthFrame>
   );
-}
-
-export default function Page() {
-  return <Suspense><Register /></Suspense>;
 }
