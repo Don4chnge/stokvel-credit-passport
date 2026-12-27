@@ -31,13 +31,14 @@ test.describe("public website", () => {
 
   test("the silver thread never runs over the buttons at the top", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    for (const width of [360, 768, 1024, 1200, 1279, 1280, 1366, 1920]) {
+    for (const width of [320, 360, 390, 768, 1024, 1200, 1279, 1280, 1366, 1920]) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto("/");
       const nav = page.getByRole("navigation", { name: "Main" });
       const button = width < 1280 ? nav.getByRole("button", { name: "Menu" }) : nav.getByRole("link", { name: "Get Started" });
       const [b, t] = [await button.boundingBox(), await page.getByTestId("note-thread").boundingBox()];
-      expect(b!.x + b!.width, `${width}px wide`).toBeLessThan(t!.x);
+      expect(b!.x + b!.width, `${width}px wide`).toBeLessThan(t!.x - 4); // clear, not only just missing
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${width}px wide`).toBe(0);
     }
   });
 
