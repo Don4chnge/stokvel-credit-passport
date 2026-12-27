@@ -15,6 +15,7 @@ Designed with POPIA in mind. **Not legally reviewed. No compliance is claimed.**
 | Input validation | Pydantic models on every body. Reference fields are pattern-restricted |
 | Rate limiting | In-memory sliding window. 20 per minute on sign-in and registration, 240 per minute elsewhere |
 | Audit log | Sign-ins, failed sign-ins, verifications, reversals, sharing, access, role changes, exports, admin actions |
+| Fraud checks | Five rules flag patterns for a platform administrator. No automatic penalty. See [FRAUD_CHECKS.md](FRAUD_CHECKS.md) |
 | Errors | Unhandled errors return a generic message. No stack traces |
 | Headers | nosniff, frame deny, referrer policy, no-store on API responses |
 | Secrets | Environment variables only. `.env` is git-ignored. `.env.example` holds no values |

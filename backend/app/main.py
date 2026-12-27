@@ -10,7 +10,7 @@ from .config import get_settings
 from .db import Base, SessionLocal, engine
 from .check_production import production_problems
 from .ratelimit import RateLimitMiddleware
-from .routers import auth, ledger, members, stokvels
+from .routers import auth, ledger, members, risk, stokvels
 
 settings = get_settings()
 
@@ -111,7 +111,7 @@ async def unhandled(request: Request, exc: Exception):
 
 
 API = "/api/v1"
-for r in (auth.router, auth.pilot_router, members.router, stokvels.router, ledger.router):
+for r in (auth.router, auth.pilot_router, members.router, stokvels.router, ledger.router, risk.router):
     app.include_router(r, prefix=API)
 
 

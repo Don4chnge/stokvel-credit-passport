@@ -301,6 +301,28 @@ class PassportAccessLog(Base):
     accessed_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
 
 
+# ---------------------------------------------------------------- fraud checks
+class RiskFlag(Base):
+    """A pattern a person should look at. It changes no score and no Passport, and lenders never see it."""
+
+    __tablename__ = "risk_flags"
+    __table_args__ = (UniqueConstraint("stokvel_id", "rule", "key", name="uq_risk_flag"),)
+    id: Mapped[uuid.UUID] = pk()
+    stokvel_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("stokvels.id", ondelete="CASCADE"), index=True)
+    rule: Mapped[str] = mapped_column(String(16))  # swap | bulk | backdated | reference | thin
+    key: Mapped[str] = mapped_column(String(120))  # what makes this finding the same one next time
+    status: Mapped[str] = mapped_column(String(12), default="open", index=True)  # open | cleared | confirmed
+    subjects: Mapped[list] = mapped_column(JSON)
+    contributions: Mapped[list] = mapped_column(JSON)
+    facts: Mapped[dict] = mapped_column(JSON)
+    replies: Mapped[dict] = mapped_column(JSON, default=dict)
+    detected_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    reviewed_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    reviewed_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    review_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    stokvel: Mapped[Stokvel] = relationship()
+
+
 # ---------------------------------------------------------------- audit
 class AuditLog(Base):
     __tablename__ = "audit_logs"

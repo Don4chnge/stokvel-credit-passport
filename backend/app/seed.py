@@ -11,7 +11,7 @@ from decimal import Decimal
 
 from sqlalchemy import select
 
-from . import ledger, services
+from . import ledger, risk, services
 from .config import get_settings
 from .db import Base, SessionLocal, engine
 from .models import (
@@ -74,6 +74,63 @@ def months_back(d: date, n: int, day: int) -> date:
 
 def at(d: date, hour: int = 9, minute: int = 0) -> datetime:
     return datetime.combine(d, time(hour, minute), tzinfo=timezone.utc)
+
+
+def add_review_examples(db, today: date, latest: datetime, new_member) -> tuple[list, dict]:
+    """Two invented groups whose records show each pattern in risk.py, so the Risk review page has something to review.
+
+    Returns records to verify in ledger order, and who signed each one.
+    """
+    records, signer = [], {}
+
+    def group(name: str, size: int, amount: str, periods: int):
+        people = [new_member()[0] for _ in range(size)]
+        s = Stokvel(name=name, purpose="savings", frequency="monthly", contribution_amount=Decimal(amount),
+                    description="Synthetic group that shows what the fraud checks look for.",
+                    join_code=f"RISK{secrets.token_hex(2).upper()}", created_by=people[0].id, is_synthetic=True)
+        db.add(s)
+        db.flush()
+        schedules = build_schedules(s, months_back(today, periods, 20), periods + 3)
+        db.add_all(schedules)
+        for i, u in enumerate(people):
+            db.add(StokvelMembership(stokvel_id=s.id, user_id=u.id, role=("owner", "treasurer")[i] if i < 2 else "member",
+                                     status="active", joined_on=schedules[0].due_date))
+        db.flush()
+        return s, people, schedules[:periods]
+
+    def pay(s, u, sch, *, by=None, when=None, created=None, reference=None):
+        paid = at(sch.due_date - timedelta(days=1), 8 + len(records) % 10, len(records) % 60)
+        c = Contribution(stokvel_id=s.id, member_id=u.id, schedule_id=sch.id, amount=sch.amount, currency="ZAR", status="pending",
+                         verification_method="self_reported", channel="self_reported" if by else "payshap_request",
+                         reference=reference or f"{'SELF' if by else 'TEST-PSR'}-{secrets.token_hex(6).upper()}",
+                         idempotency_key=f"seed-{secrets.token_hex(10)}", paid_at=paid, created_at=created or paid, updated_at=created or paid)
+        db.add(c)
+        records.append((min(when or paid + timedelta(hours=5 if by else 0), latest), c, "manually_verified" if by else "provider_confirmed", "verify"))
+        signer[c.idempotency_key] = by.id if by else None
+
+    s, (owner, treasurer, *rest), past = group("Ubumbano Savers", 8, "300.00", 8)
+    quick = at(past[6].due_date + timedelta(days=3), 18)
+    found = at(past[6].due_date + timedelta(days=5), 11)
+    n = 0
+    for i, sch in enumerate(past):
+        for u, other in ((owner, treasurer), (treasurer, owner)):
+            pay(s, u, sch, by=other if i in (5, 6) else None)  # the two approve each other
+        for k, u in enumerate(rest):
+            if k < 5 and i in (5, 6):  # ten approvals in 45 seconds
+                pay(s, u, sch, by=treasurer, when=quick + timedelta(seconds=5 * n))
+                n += 1
+            elif k < 2 and i == 4:  # one bank reference, two members
+                pay(s, u, sch, by=treasurer, reference="FNB-220714")
+            elif k == 5 and i in (2, 3):  # reported months later, as if paid on time
+                pay(s, u, sch, by=treasurer, created=found, when=found + timedelta(hours=1 + i))
+            else:
+                pay(s, u, sch)
+
+    s, trio, past = group("Khanyisa Trio", 3, "250.00", 5)
+    for sch in past:
+        for k, u in enumerate(trio):
+            pay(s, u, sch, by=trio[(k + 1) % 3])
+    return records, signer
 
 
 def seed(db, today: date | None = None, rng_seed: int = 2026) -> dict:
@@ -213,6 +270,8 @@ def seed(db, today: date | None = None, rng_seed: int = 2026) -> dict:
                 verified_at = paid if via_provider else min(paid + timedelta(hours=rng.randint(2, 40)), latest)
                 pending_records.append((verified_at, c, "provider_confirmed" if via_provider else "manually_verified", "verify"))
 
+    examples, signed_by = add_review_examples(db, today, latest, new_member)
+    pending_records += examples
     db.flush()
 
     # A reversed record and a record under review give the treasurer screens real cases.
@@ -234,6 +293,7 @@ def seed(db, today: date | None = None, rng_seed: int = 2026) -> dict:
             services.verify_contribution(db, c, method=method, actor=None, when=when)
             if method == "manually_verified" and c.stokvel_id == masakhane.id:
                 c.verified_by = treasurer.id
+            c.verified_by = signed_by.get(c.idempotency_key) or c.verified_by
         else:
             services.reverse_contribution(db, c, None, "Duplicate bank transfer returned to member (synthetic example).", when=when)
 
@@ -268,11 +328,12 @@ def seed(db, today: date | None = None, rng_seed: int = 2026) -> dict:
     db.add(StokvelMembership(stokvel_id=masakhane.id, user_id=applicant.id, role="member", status="pending"))
 
     db.flush()
+    risk.scan_all(db)
     ledger.create_checkpoint(db, admin.id)
     services.audit(db, admin, "seed.completed", None, None, {"synthetic": True})
     db.commit()
     return {
-        "stokvels": len(stokvels),
+        "stokvels": db.query(Stokvel).count(),
         "members": db.query(User).filter(User.role == "member").count(),
         "contributions": db.query(Contribution).count(),
         "ledger_events": len(ledger.load_events(db)),

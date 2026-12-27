@@ -6,13 +6,13 @@ every pull request, so check the pull request for the current result.
 
 | Suite | Command | Result |
 | --- | --- | --- |
-| Backend on SQLite | `cd backend && pytest -q` | 201 passed |
+| Backend on SQLite | `cd backend && pytest -q` | 214 passed |
 | Backend on PostgreSQL 16 | `TEST_DATABASE_URL=postgresql://... pytest -q` | 169 passed on 10 November 2026, before later tests were added |
 | Migrations | `alembic upgrade head` on PostgreSQL, downgrade to 0001 and upgrade again | Applied both ways |
 | Frontend types | `npm run lint` | No errors |
 | Frontend unit tests | `npm test` | 39 passed |
 | Frontend production build | `npm run build` | Built |
-| End to end, desktop | `npm run e2e` | 75 passed |
+| End to end, desktop | `npm run e2e` | 77 passed |
 | Ledger database rule | UPDATE, DELETE and TRUNCATE on `ledger_events` after migration 0003, PostgreSQL 16 | All three rejected |
 | Dependency advisories | `npm audit`, `pip-audit -r requirements.txt` | One open: CVE-2026-137940 in Pillow, which arrives through reportlab and has no fixed release yet. The app opens no image files |
 | Security checklist, 20 points | `backend/tests/test_hardening.py`, `e2e/06-security.spec.ts`, see SECURITY_CHECKLIST.md | Included in the counts above |
@@ -38,6 +38,7 @@ dependency advisory checks. See `.github/workflows/ci.yml`.
 | Navigation, forms, empty states, error states | e2e/01-public.spec.ts, e2e/02-auth.spec.ts |
 | Member, treasurer, administrator, lender and platform journeys | e2e/03, e2e/04 |
 | Notes and coins change by themselves and can be stopped; every colour keeps readable contrast | frontend/src/__tests__/money.test.tsx, e2e/07-interface.spec.ts |
+| Fraud checks: every rule, human decision, member reply, no effect on scores, nothing shown to lenders | backend/tests/test_risk.py, e2e/08-risk.spec.ts |
 | Twelve kinds of stokvel | backend/tests/test_group_kinds.py, e2e/07-interface.spec.ts |
 | Mobile layout, no sideways scrolling | e2e/responsive.spec.ts |
 | Analytics privacy rules | frontend/src/__tests__/analytics.test.ts |

@@ -22,5 +22,8 @@ Seed first: `cd backend && python -m app.seed --reset`. Password for every demo 
 | 15 | "Simulate a tampered record" | One changed amount fails the chain. An edit plus a recomputed hash still fails at the next link |
 | 16 | Sign in as platform@demo.stokvelpassport.example, Fairness report, "Run fairness report" | Group comparisons, sample-size flags, stated limits |
 
+Optional: as platform@demo.stokvelpassport.example, open Risk review to see each fraud check with evidence and
+make a decision. The two groups in it are invented for this.
+
 Optional: sign in as admin@demo.stokvelpassport.example to approve the waiting join request. The
 administrator manages members but cannot verify payments.

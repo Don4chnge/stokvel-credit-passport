@@ -112,7 +112,7 @@ export default function Home() {
         <section aria-label="The prototype in numbers" className="relative z-10 border-y border-line/70 bg-deep/70 backdrop-blur">
           <dl className="mx-auto grid max-w-page grid-cols-2 divide-line/70 px-5 lg:grid-cols-4 lg:divide-x">
             {[
-              [<CountUp key="a" to={318} />, "automated tests passing"],
+              [<CountUp key="a" to={333} />, "automated tests passing"],
               [<CountUp key="b" to={2160} />, "ledger events, hash-chained"],
               [<><CountUp key="c" to={20} />/20</>, "security checklist items"],
               [<>R0</>, "fees for members"],
