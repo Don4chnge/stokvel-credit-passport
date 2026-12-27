@@ -30,6 +30,10 @@ Dependencies: `npm audit` and `pip-audit` report no known vulnerabilities as of 
 advisory in the CSS build tool bundled with Next.js was closed with a version override. CI repeats both
 checks on every push and fails when a high-severity advisory appears.
 
+One exception, added on 27 December 2026: CVE-2026-137940 in Pillow, which reportlab installs to make PDFs.
+No fixed release exists yet and the app opens no image files. CI ignores that one advisory by its number and
+still fails on any other. Remove the exception from `.github/workflows/ci.yml` once a fixed Pillow is released.
+
 ## Still open
 
 - **Rate limits and the sign-in lock live in one process or one table.** Fine for a single instance. Use a
